@@ -1,740 +1,1048 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Không Gian Học Toán Song Ngữ Lớp 4 - Lớp 4/1 Trần Quang Diệu</title>
-    <style>
-        :root {
-            --primary-orange: #FF8C42;
-            --primary-blue: #3B82F6;
-            --primary-purple: #8B5CF6;
-            --bg-color: #F4F7FB;
-            --card-bg: #FFFFFF;
-            --text-dark: #1E293B;
-            --text-muted: #64748B;
-            --success: #10B981;
-            --danger: #EF4444;
-        }
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-dark);
-            min-height: 100vh;
-            padding: 16px;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        .top-banner {
-            background: #E0F2FE;
-            color: #0369A1;
-            padding: 10px 16px;
-            border-radius: 12px;
-            text-align: center;
-            font-size: 0.9rem;
-            margin-bottom: 16px;
-            border: 1px solid #BAE6FD;
-        }
-        .header-card {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 24px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            margin-bottom: 24px;
-            border-top: 6px solid var(--primary-orange);
-        }
-        .header-title {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #B45309;
-            margin-bottom: 4px;
-            text-transform: uppercase;
-        }
-        .header-subtitle {
-            font-size: 1rem;
-            color: var(--text-muted);
-            font-weight: 600;
-            margin-bottom: 16px;
-        }
-        .login-box {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-        }
-        .login-box input {
-            padding: 10px 16px;
-            border: 2px solid #CBD5E1;
-            border-radius: 12px;
-            font-size: 1rem;
-            width: 240px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .login-box input:focus {
-            border-color: var(--primary-blue);
-        }
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.15s, opacity 0.2s;
-        }
-        .btn:active {
-            transform: scale(0.97);
-        }
-        .btn-primary {
-            background: var(--primary-blue);
-            color: white;
-        }
-        .btn-orange { background: var(--primary-orange); color: white; }
-        .btn-purple { background: var(--primary-purple); color: white; }
-        .btn-outline {
-            background: transparent;
-            border: 2px solid #CBD5E1;
-            color: var(--text-dark);
-        }
-        .welcome-msg {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #0F172A;
-            margin-top: 8px;
-        }
-        .quote-box {
-            background: #FEF3C7;
-            color: #92400E;
-            padding: 8px 16px;
-            border-radius: 10px;
-            display: inline-block;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-top: 12px;
-        }
-        .gift-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-        .gift-card {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 24px 20px;
-            text-align: center;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
-            cursor: pointer;
-            transition: transform 0.25s, box-shadow 0.25s;
-            border: 2px solid transparent;
-            position: relative;
-            overflow: hidden;
-        }
-        .gift-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
-        }
-        .gift-card.orange:hover { border-color: var(--primary-orange); }
-        .gift-card.blue:hover { border-color: var(--primary-blue); }
-        .gift-card.purple:hover { border-color: var(--primary-purple); }
-        .gift-icon {
-            font-size: 4rem;
-            margin-bottom: 12px;
-            display: inline-block;
-        }
-        .gift-title {
-            font-size: 1.25rem;
-            font-weight: 800;
-            margin-bottom: 6px;
-        }
-        .orange .gift-title { color: #EA580C; }
-        .blue .gift-title { color: #2563EB; }
-        .purple .gift-title { color: #7C3AED; }
-        .gift-desc {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin-bottom: 16px;
-        }
-        .progress-wrapper {
-            background: #E2E8F0;
-            height: 10px;
-            border-radius: 99px;
-            overflow: hidden;
-            margin-bottom: 6px;
-        }
-        .progress-bar {
-            height: 100%;
-            width: 0%;
-            transition: width 0.4s ease;
-        }
-        .orange .progress-bar { background: var(--primary-orange); }
-        .blue .progress-bar { background: var(--primary-blue); }
-        .purple .progress-bar { background: var(--primary-purple); }
-        .progress-text {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-        /* Activity Views */
-        .view-section {
-            display: none;
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 24px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-        }
-        .view-section.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .view-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid #F1F5F9;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        /* Flashcard */
-        .flashcard-box {
-            background: #F8FAFC;
-            border: 2px solid #E2E8F0;
-            border-radius: 20px;
-            padding: 32px 20px;
-            text-align: center;
-            margin-bottom: 20px;
-            min-height: 260px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        .word-en {
-            font-size: 2rem;
-            font-weight: 800;
-            color: #1E293B;
-            margin-bottom: 8px;
-        }
-        .word-phonetic {
-            font-size: 1.05rem;
-            color: #64748B;
-            margin-bottom: 14px;
-        }
-        .word-vi {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #0284C7;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px dashed #CBD5E1;
-            width: 80%;
-        }
-        .word-example {
-            font-size: 1rem;
-            color: #334155;
-            margin-top: 10px;
-            background: #EFF6FF;
-            padding: 10px 16px;
-            border-radius: 12px;
-        }
-        .audio-btn {
-            background: #FEF3C7;
-            color: #B45309;
-            border: 1px solid #FDE68A;
-            padding: 8px 16px;
-            border-radius: 99px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.95rem;
-        }
-        .audio-btn:hover { background: #FDE68A; }
-        .nav-controls {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        /* Quiz */
-        .quiz-question-box {
-            background: #F8FAFC;
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 18px;
-            border-left: 5px solid var(--primary-purple);
-        }
-        .q-en {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #1E293B;
-            margin-bottom: 6px;
-        }
-        .q-vi {
-            font-size: 1rem;
-            color: #475569;
-            font-style: italic;
-        }
-        .options-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        @media (max-width: 600px) {
-            .options-grid { grid-template-columns: 1fr; }
-        }
-        .option-btn {
-            background: white;
-            border: 2px solid #E2E8F0;
-            border-radius: 14px;
-            padding: 14px 16px;
-            text-align: left;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .option-btn:hover:not(:disabled) {
-            border-color: var(--primary-purple);
-            background: #F5F3FF;
-        }
-        .option-btn.correct {
-            background: #DCFCE7;
-            border-color: var(--success);
-            color: #166534;
-        }
-        .option-btn.wrong {
-            background: #FEE2E2;
-            border-color: var(--danger);
-            color: #991B1B;
-        }
-        .explanation-box {
-            background: #F0FDF4;
-            border: 1px solid #BBF7D0;
-            color: #166534;
-            padding: 14px;
-            border-radius: 12px;
-            margin-bottom: 16px;
-            display: none;
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Không Gian Học Toán Song Ngữ Lớp 4 - TH Trần Quang Diệu</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f97316;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #1e40af, #2563eb, #0284c7);
+      color: #fff;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(30, 64, 175, 0.2);
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      opacity: 0.92;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .btn-light {
+      background: #f8fafc;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 18px 0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .student-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .student-box input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .part-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.2s;
+    }
+    .part-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .part-title { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
+    .part-en { font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 10px; }
+    .part-desc { font-size: 14px; color: #334155; margin-bottom: 14px; }
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .stage-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .stage-tab {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stage-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .vocab-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fafcff;
+    }
+    .vocab-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .vocab-en { font-size: 17px; font-weight: 700; color: var(--primary-dark); }
+    .vocab-vi { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .vocab-ex { font-size: 13px; color: var(--muted); margin: 8px 0 12px; background: #f1f5f9; padding: 8px; border-radius: 8px; }
+    .vocab-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-ok { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill-review { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .match-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .match-col { display: flex; flex-direction: column; gap: 10px; }
+    .match-btn {
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      text-align: left;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .match-btn.selected { border-color: var(--primary); background: #eff6ff; }
+    .match-btn.matched { border-color: var(--success); background: #dcfce7; color: #14532d; cursor: default; }
+    .match-btn.wrong { border-color: var(--danger); background: #fee2e2; }
+    .q-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .q-type {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      background: #e0f2fe;
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .opt-list { display: grid; gap: 8px; margin-top: 10px; }
+    .opt-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .opt-btn.correct { background: #dcfce7; border-color: var(--success); font-weight: 700; }
+    .opt-btn.incorrect { background: #fee2e2; border-color: var(--danger); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+    }
+    th { background: #f8fafc; font-weight: 700; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--primary-dark); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none; }
+    @media (max-width: 640px) {
+      .match-board { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-
-<div class="container">
-    <div class="top-banner">
-        💡 Chào mừng em! Tiến độ sẽ được lưu tự động. Lần sau chỉ cần nhập đúng tên này để học tiếp nhé!
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <h1>TOÁN SONG NGỮ LỚP 4 — TRÒ CHƠI &amp; ÔN TẬP</h1>
+        <p>Lớp 4/1 • Trường Tiểu học Trần Quang Diệu • Tích hợp ngôn ngữ phục vụ Sáng kiến kinh nghiệm</p>
+      </div>
+      <div>
+        <button class="btn btn-outline" onclick="openHome()">Trang chủ</button>
+        <button class="btn btn-accent" onclick="openTeacher()">Góc Giáo viên (Thống kê)</button>
+      </div>
     </div>
+  </header>
 
-    <div class="header-card">
-        <div class="header-title">🎁 Không Gian Học Toán Song Ngữ Lớp 4</div>
-        <div class="header-subtitle">Lớp 4/1 - Trường Tiểu học Trần Quang Diệu</div>
-        
-        <div class="login-box">
-            <input type="text" id="studentNameInput" placeholder="Nhập họ và tên của em...">
-            <button class="btn btn-primary" onclick="saveStudentName()">Bắt đầu học</button>
-        </div>
-        <div class="welcome-msg" id="welcomeText">Xin chào bạn nhỏ! Hãy nhập tên để lưu điểm nhé ✨</div>
-        <div class="quote-box">🌟 "Không có việc gì khó, chỉ sợ lòng không bền!" 🌟</div>
-    </div>
+  <main class="wrap">
+    <!-- Thông tin học sinh -->
+    <section class="card">
+      <div class="student-box">
+        <strong>Học sinh lớp 4/1:</strong>
+        <input id="studentNameInput" type="text" placeholder="Nhập họ tên học sinh (VD: Nguyễn Minh Anh)..." />
+        <button class="btn btn-primary" onclick="saveStudentName()">Lưu tên &amp; Bắt đầu</button>
+        <span id="activeStudentLabel" class="muted"></span>
+      </div>
+    </section>
 
-    <!-- Home Dashboard -->
-    <div id="homeView" class="gift-grid">
-        <div class="gift-card orange" onclick="openTopic('numbers')">
-            <div class="gift-icon">🎁</div>
-            <div class="gift-title">Số & Phép tính</div>
-            <div class="gift-desc">Number & Calculation • 12 từ vựng</div>
-            <div class="progress-wrapper"><div class="progress-bar" id="prog-numbers"></div></div>
-            <div class="progress-text" id="text-numbers">0% (0/12 từ)</div>
+    <!-- Màn hình chính 4 phần -->
+    <section id="homeView">
+      <div class="card">
+        <h2 style="margin:0 0 6px;">Chọn 1 trong 4 Phần học Toán Song ngữ</h2>
+        <p class="muted" style="margin:0;">Mỗi phần gồm 3 chặng: <strong>1. Từ vựng có phát âm</strong> → <strong>2. Trò chơi nối nhanh</strong> → <strong>3. Bài tập theo dạng</strong>. Kết quả tự lưu để cô thống kê sáng kiến.</p>
+        <div id="partsGrid" class="parts-grid"></div>
+      </div>
+    </section>
+
+    <!-- Màn hình học chi tiết từng phần -->
+    <section id="partView" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div>
+            <span id="partBadge" class="badge"></span>
+            <h2 id="partHeading" style="margin:2px 0;"></h2>
+            <div id="partSub" class="muted"></div>
+          </div>
+          <button class="btn btn-light" onclick="openHome()">← Chọn phần khác</button>
         </div>
 
-        <div class="gift-card blue" onclick="openTopic('geometry')">
-            <div class="gift-icon">🎁</div>
-            <div class="gift-title">Hình học & Đo lường</div>
-            <div class="gift-desc">Geometry & Measurement • 10 từ vựng</div>
-            <div class="progress-wrapper"><div class="progress-bar" id="prog-geometry"></div></div>
-            <div class="progress-text" id="text-geometry">0% (0/10 từ)</div>
+        <div class="stage-tabs">
+          <button id="tabVocab" class="stage-tab active" onclick="switchStage('vocab')">Chặng 1: Kho từ vựng</button>
+          <button id="tabGame" class="stage-tab" onclick="switchStage('game')">Chặng 2: Trò chơi nối từ</button>
+          <button id="tabQuiz" class="stage-tab" onclick="switchStage('quiz')">Chặng 3: Bài tập theo dạng</button>
         </div>
 
-        <div class="gift-card purple" onclick="openTopic('quiz')">
-            <div class="gift-icon">🎁</div>
-            <div class="gift-title">Bài tập Toán Song ngữ</div>
-            <div class="gift-desc">Bilingual Math Quiz • 10 câu hỏi</div>
-            <div class="progress-wrapper"><div class="progress-bar" id="prog-quiz"></div></div>
-            <div class="progress-text" id="text-quiz">0% (0/10 câu)</div>
-        </div>
-    </div>
+        <div id="stageVocab"></div>
+        <div id="stageGame" class="hidden"></div>
+        <div id="stageQuiz" class="hidden"></div>
+      </div>
+    </section>
 
-    <!-- Vocabulary View -->
-    <div id="vocabView" class="view-section">
-        <div class="view-header">
-            <h2 id="vocabTopicTitle">Chủ đề từ vựng</h2>
-            <button class="btn btn-outline" onclick="goHome()">⬅ Quay lại Hộp quà</button>
+    <!-- Góc giáo viên thống kê cho sáng kiến -->
+    <section id="teacherView" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div>
+            <h2 style="margin:0;">Góc Giáo viên — Thống kê Ghi nhớ Từ vựng &amp; Bài tập theo Dạng</h2>
+            <div class="muted">Số liệu tổng hợp phục vụ đánh giá hiệu quả sáng kiến kinh nghiệm tại Trường Tiểu học Trần Quang Diệu</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-success" onclick="exportCSV()">Tải file CSV (Excel)</button>
+            <button class="btn btn-light" onclick="openHome()">← Về trang học sinh</button>
+          </div>
         </div>
-        <div style="text-align: center; margin-bottom: 12px; font-weight: 700; color: #64748B;" id="vocabCounter">Từ 1 / 12</div>
-        <div class="flashcard-box">
-            <div class="word-en" id="wordEn">Addition</div>
-            <div class="word-phonetic" id="wordPhonetic">/əˈdɪʃ.ən/</div>
-            <button class="audio-btn" onclick="speakCurrentWord()">🔊 Nghe phát âm tiếng Anh</button>
-            <div class="word-vi" id="wordVi">Phép cộng</div>
-            <div class="word-example" id="wordEx">Example: 25 + 15 = 40 is an addition.</div>
-        </div>
-        <div class="nav-controls">
-            <button class="btn btn-outline" onclick="prevWord()">⬅ Từ trước</button>
-            <button class="btn btn-primary" onclick="markLearnedAndNext()">Đã thuộc & Tiếp theo ➡</button>
-        </div>
-    </div>
 
-    <!-- Quiz View -->
-    <div id="quizView" class="view-section">
-        <div class="view-header">
-            <h2>🧩 Thử thách Toán Song ngữ Lớp 4</h2>
-            <button class="btn btn-outline" onclick="goHome()">⬅ Quay lại Hộp quà</button>
-        </div>
-        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 700; color: #64748B;">
-            <span id="quizCounter">Câu 1 / 10</span>
-            <span id="quizScoreText">Điểm đúng: 0</span>
-        </div>
-        <div class="quiz-question-box">
-            <div style="margin-bottom: 8px;">
-                <button class="audio-btn" onclick="speakCurrentQuestion()">🔊 Nghe đề tiếng Anh</button>
-            </div>
-            <div class="q-en" id="qEn">Question English</div>
-            <div class="q-vi" id="qVi">Câu hỏi tiếng Việt</div>
-        </div>
-        <div class="options-grid" id="optionsContainer"></div>
-        <div class="explanation-box" id="explanationBox"></div>
-        <div class="nav-controls">
-            <button class="btn btn-purple" id="nextQuizBtn" onclick="nextQuestion()" style="display: none;">Câu tiếp theo ➡</button>
-        </div>
-    </div>
-</div>
+        <div id="teacherStatsCards" class="stats-row"></div>
 
-<script>
-    const vocabData = {
-        numbers: [
-            { en: "Addition", ph: "/əˈdɪʃ.ən/", vi: "Phép cộng", ex: "Addition of 120 and 80 equals 200." },
-            { en: "Subtraction", ph: "/səbˈtræk.ʃən/", vi: "Phép trừ", ex: "Subtraction is the opposite of addition." },
-            { en: "Multiplication", ph: "/ˌmʌl.tɪ.plɪˈkeɪ.ʃən/", vi: "Phép nhân", ex: "12 × 5 = 60 is a multiplication." },
-            { en: "Division", ph: "/dɪˈvɪʒ.ən/", vi: "Phép chia", ex: "In division, 20 divided by 4 is 5." },
-            { en: "Sum", ph: "/sʌm/", vi: "Tổng", ex: "The sum of 15 and 25 is 40." },
-            { en: "Difference", ph: "/ˈdɪf.ər.əns/", vi: "Hiệu", ex: "The difference between 50 and 30 is 20." },
-            { en: "Product", ph: "/ˈprɒd.ʌkt/", vi: "Tích", ex: "The product of 6 and 7 is 42." },
-            { en: "Quotient", ph: "/ˈkwəʊ.ʃənt/", vi: "Thương", ex: "When 18 is divided by 3, the quotient is 6." },
-            { en: "Even number", ph: "/ˈiː.vən ˈnʌm.bər/", vi: "Số chẵn", ex: "2, 4, 6, 8, 10 are even numbers." },
-            { en: "Odd number", ph: "/ɒd ˈnʌm.bər/", vi: "Số lẻ", ex: "1, 3, 5, 7, 9 are odd numbers." },
-            { en: "Place value", ph: "/ˈpleɪs ˌvæl.juː/", vi: "Giá trị theo hàng", ex: "In 540, the place value of 5 is 500." },
-            { en: "Average", ph: "/ˈæv.ər.ɪdʒ/", vi: "Số trung bình cộng", ex: "The average of 10 and 20 is 15." }
+        <h3 style="margin:18px 0 6px;">1. Thống kê theo từng Phần &amp; Dạng bài tập</h3>
+        <div style="overflow-x:auto;">
+          <table id="typeStatsTable">
+            <thead>
+              <tr>
+                <th>Phần học</th>
+                <th>Dạng bài / Hoạt động</th>
+                <th>Số lượt làm</th>
+                <th>Điểm trung bình (%)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:20px 0 6px;">2. Theo dõi ghi nhớ từ vựng (từ cần ôn lại nhiều nhất)</h3>
+        <div style="overflow-x:auto;">
+          <table id="vocabStatsTable">
+            <thead>
+              <tr>
+                <th>Phần</th>
+                <th>Thuật ngữ (English)</th>
+                <th>Nghĩa tiếng Việt</th>
+                <th>Lượt đánh dấu "Đã nhớ"</th>
+                <th>Lượt "Cần ôn lại"</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:20px 0 6px;">3. Nhật ký chi tiết lượt làm của học sinh</h3>
+        <div style="overflow-x:auto;">
+          <table id="logsTable">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Học sinh</th>
+                <th>Phần</th>
+                <th>Dạng</th>
+                <th>Kết quả</th>
+                <th>Tỷ lệ</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <input id="webhookUrlInput" type="text" placeholder="Dán URL Google Apps Script (/exec) nếu muốn đồng bộ thêm lên Google Sheets..." style="flex:1; min-width:260px; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px;" />
+          <button class="btn btn-primary" onclick="saveWebhookUrl()">Lưu link Google Sheets</button>
+          <button class="btn btn-light" style="color:var(--danger);" onclick="clearAllStats()">Xóa dữ liệu thử nghiệm</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const COURSE_DATA = [
+      {
+        id: "part1",
+        code: "Phần 1",
+        title: "Số tự nhiên & Phép tính",
+        en: "Natural Numbers & Operations",
+        desc: "Giá trị chữ số, số chẵn/lẻ, cộng trừ nhân chia và tìm thành phần chưa biết.",
+        vocab: [
+          { en: "Place value", vi: "Giá trị theo hàng", ex: "In 45,678, the place value of 6 is 600." },
+          { en: "Even number", vi: "Số chẵn", ex: "100, 102, 200 are even numbers." },
+          { en: "Odd number", vi: "Số lẻ", ex: "101, 103, 105 are odd numbers." },
+          { en: "Sum", vi: "Tổng", ex: "The sum of 34,678 and 31,109 is 65,787." },
+          { en: "Difference", vi: "Hiệu", ex: "The difference between 500 and 235 is 265." },
+          { en: "Product", vi: "Tích", ex: "The product of 25 and 4 is 100." },
+          { en: "Quotient", vi: "Thương", ex: "The quotient of 71,056 divided by 8 is 8,882." },
+          { en: "Average", vi: "Trung bình cộng", ex: "The average of 10 and 20 is 15." },
+          { en: "Round to the nearest ten", vi: "Làm tròn đến hàng chục", ex: "47 rounded to the nearest ten is 50." },
+          { en: "Unknown number", vi: "Số chưa biết (x)", ex: "Find the unknown number: x + 15 = 42." }
         ],
-        geometry: [
-            { en: "Right angle", ph: "/raɪt ˈæŋ.ɡəl/", vi: "Góc vuông (90°)", ex: "A square has four right angles." },
-            { en: "Acute angle", ph: "/əˈkjuːt ˈæŋ.ɡəl/", vi: "Góc nhọn (nhỏ hơn góc vuông)", ex: "An acute angle is smaller than a right angle." },
-            { en: "Obtuse angle", ph: "/əbˈtjuːs ˈæŋ.ɡəl/", vi: "Góc tù (lớn hơn góc vuông)", ex: "An obtuse angle is larger than a right angle." },
-            { en: "Straight angle", ph: "/streɪt ˈæŋ.ɡəl/", vi: "Góc bẹt (180°)", ex: "A straight angle equals two right angles." },
-            { en: "Parallel lines", ph: "/ˈpær.ə.lel laɪnz/", vi: "Hai đường thẳng song song", ex: "Parallel lines never meet each other." },
-            { en: "Perpendicular lines", ph: "/ˌpɜː.pənˈdɪk.jə.lər laɪnz/", vi: "Hai đường thẳng vuông góc", ex: "Perpendicular lines form a right angle." },
-            { en: "Perimeter", ph: "/pəˈrɪm.ɪ.tər/", vi: "Chu vi", ex: "The perimeter of a square is side × 4." },
-            { en: "Area", ph: "/ˈeə.ri.ə/", vi: "Diện tích", ex: "The area of a rectangle is length × width." },
-            { en: "Century", ph: "/ˈsen.tʃər.i/", vi: "Thế kỉ (100 năm)", ex: "1 century = 100 years." },
-            { en: "Ton", ph: "/tʌn/", vi: "Tấn (1000 kg)", ex: "1 ton = 1,000 kilograms." }
+        quiz: [
+          {
+            type: "Nhận biết thuật ngữ",
+            q: "Thuật ngữ tiếng Anh nào có nghĩa là 'Giá trị theo hàng'?",
+            options: ["Place value", "Product", "Quotient", "Difference"],
+            ans: 0,
+            hint: "Nhớ từ 'place' (vị trí/hàng) và 'value' (giá trị)."
+          },
+          {
+            type: "Tính giá trị biểu thức",
+            q: "Calculate the product of 125 and 8. (Tính tích của 125 và 8)",
+            options: ["1,000", "900", "1,250", "800"],
+            ans: 0,
+            hint: "125 × 8 = 1,000."
+          },
+          {
+            type: "Tính giá trị biểu thức",
+            q: "Find the quotient when 96 is divided by 4. (Tìm thương khi chia 96 cho 4)",
+            options: ["24", "22", "26", "18"],
+            ans: 0,
+            hint: "96 : 4 = 24."
+          },
+          {
+            type: "Toán đố song ngữ",
+            q: "An has 36 stickers and Binh has 24 stickers. What is the average number of stickers?",
+            options: ["30 stickers", "60 stickers", "12 stickers", "25 stickers"],
+            ans: 0,
+            hint: "Trung bình cộng = (36 + 24) : 2 = 30."
+          }
         ]
-    };
-
-    const quizData = [
-        {
-            en: "What is the sum of 2,450 and 1,550?",
-            vi: "Tổng của 2 450 và 1 550 là bao nhiêu?",
-            options: ["3,900", "4,000", "4,100", "3,000"],
-            correct: 1,
-            explain: "Sum là tổng (phép cộng): 2 450 + 1 550 = 4 000."
-        },
-        {
-            en: "Which number is an even number?",
-            vi: "Số nào dưới đây là số chẵn (even number)?",
-            options: ["1,357", "2,469", "4,812", "9,005"],
-            correct: 2,
-            explain: "Số chẵn (even number) có chữ số tận cùng là 0, 2, 4, 6, 8. Vậy 4,812 là số chẵn."
-        },
-        {
-            en: "How many years are there in 3 centuries?",
-            vi: "3 thế kỉ (centuries) có bao nhiêu năm?",
-            options: ["30 years", "300 years", "3,000 years", "30000 years"],
-            correct: 1,
-            explain: "1 century (thế kỉ) = 100 năm → 3 centuries = 300 năm."
-        },
-        {
-            en: "Find the average of 12, 18, and 30.",
-            vi: "Tìm số trung bình cộng (average) của 12, 18 và 30.",
-            options: ["20", "30", "60", "15"],
-            correct: 0,
-            explain: "Average (trung bình cộng) = (12 + 18 + 30) : 3 = 60 : 3 = 20."
-        },
-        {
-            en: "An angle that is smaller than a right angle is called an ________.",
-            vi: "Một góc nhỏ hơn góc vuông được gọi là ________.",
-            options: ["Obtuse angle (Góc tù)", "Straight angle (Góc bẹt)", "Acute angle (Góc nhọn)", "Right angle (Góc vuông)"],
-            correct: 2,
-            explain: "Acute angle là góc nhọn (bé hơn góc vuông)."
-        },
-        {
-            en: "Convert: 5 tons 40 kg = ________ kg.",
-            vi: "Đổi đơn vị: 5 tấn 40 kg = ________ kg.",
-            options: ["540 kg", "5,400 kg", "5,040 kg", "50,040 kg"],
-            correct: 2,
-            explain: "1 ton (tấn) = 1 000 kg → 5 tấn 40 kg = 5 000 + 40 = 5 040 kg."
-        },
-        {
-            en: "What is the product of 25 and 4?",
-            vi: "Tích (product) của 25 và 4 là bao nhiêu?",
-            options: ["29", "21", "100", "80"],
-            correct: 2,
-            explain: "Product là tích (phép nhân): 25 × 4 = 100."
-        },
-        {
-            en: "A square has a side of 7 cm. What is its perimeter?",
-            vi: "Một hình vuông có cạnh dài 7 cm. Chu vi (perimeter) của hình vuông đó là bao nhiêu?",
-            options: ["14 cm", "28 cm", "49 cm", "21 cm"],
-            correct: 1,
-            explain: "Perimeter (chu vi) hình vuông = cạnh × 4 = 7 × 4 = 28 cm."
-        },
-        {
-            en: "What is the place value of digit 8 in the number 85,200?",
-            vi: "Giá trị của chữ số 8 trong số 85 200 là bao nhiêu?",
-            options: ["800", "8,000", "80,000", "8"],
-            correct: 2,
-            explain: "Chữ số 8 đứng ở hàng chục nghìn nên có giá trị (place value) là 80,000."
-        },
-        {
-            en: "Two lines that never meet each other are called ________.",
-            vi: "Hai đường thẳng không bao giờ cắt nhau được gọi là ________.",
-            options: ["Perpendicular lines", "Parallel lines", "Right angles", "Straight angles"],
-            correct: 1,
-            explain: "Parallel lines là hai đường thẳng song song (không bao giờ cắt nhau)."
-        }
+      },
+      {
+        id: "part2",
+        code: "Phần 2",
+        title: "Hình học & Góc",
+        en: "Geometry & Angles",
+        desc: "Các loại góc, đường thẳng vuông góc/song song, hình bình hành và hình thoi.",
+        vocab: [
+          { en: "Acute angle", vi: "Góc nhọn", ex: "An acute angle is smaller than a right angle." },
+          { en: "Right angle", vi: "Góc vuông", ex: "A right angle measures 90 degrees." },
+          { en: "Obtuse angle", vi: "Góc tù", ex: "An obtuse angle is larger than 90° and smaller than 180°." },
+          { en: "Straight angle", vi: "Góc bẹt", ex: "A straight angle measures 180 degrees." },
+          { en: "Perpendicular lines", vi: "Đường thẳng vuông góc", ex: "Two perpendicular lines meet at a 90° angle." },
+          { en: "Parallel lines", vi: "Đường thẳng song song", ex: "Parallel lines never meet." },
+          { en: "Parallelogram", vi: "Hình bình hành", ex: "A parallelogram has two pairs of parallel sides." },
+          { en: "Rhombus", vi: "Hình thoi", ex: "A rhombus has four equal sides." },
+          { en: "Perimeter", vi: "Chu vi", ex: "Perimeter is the distance around a shape." },
+          { en: "Area", vi: "Diện tích", ex: "Area measures the surface inside a shape." }
+        ],
+        quiz: [
+          {
+            type: "Nhận biết thuật ngữ",
+            q: "'Parallel lines' trong tiếng Việt nghĩa là gì?",
+            options: ["Đường thẳng song song", "Đường thẳng vuông góc", "Góc nhọn", "Hình thoi"],
+            ans: 0,
+            hint: "Parallel = song song (không bao giờ cắt nhau)."
+          },
+          {
+            type: "Hình học & Góc",
+            q: "A right angle has a measure of how many degrees? (Góc vuông có số đo bao nhiêu độ?)",
+            options: ["90°", "180°", "45°", "60°"],
+            ans: 0,
+            hint: "Góc vuông bằng 90 độ."
+          },
+          {
+            type: "Hình học & Góc",
+            q: "Which shape has four equal sides? (Hình nào có 4 cạnh bằng nhau?)",
+            options: ["Rhombus (Hình thoi)", "Acute angle (Góc nhọn)", "Straight line (Đường thẳng)", "Triangle angle"],
+            ans: 0,
+            hint: "Hình thoi (rhombus) có 4 cạnh bằng nhau."
+          },
+          {
+            type: "Toán đố song ngữ",
+            q: "A square has a side length of 12 cm. What is its perimeter? (Chu vi hình vuông cạnh 12 cm?)",
+            options: ["48 cm", "24 cm", "144 cm", "36 cm"],
+            ans: 0,
+            hint: "Chu vi hình vuông = cạnh × 4 = 12 × 4 = 48 cm."
+          }
+        ]
+      },
+      {
+        id: "part3",
+        code: "Phần 3",
+        title: "Đo lường & Chuyển đổi đơn vị",
+        en: "Measurement & Unit Conversion",
+        desc: "Khối lượng (yến, tạ, tấn), thời gian (giây, thế kỉ) và diện tích (mm², dm², m²).",
+        vocab: [
+          { en: "Ton", vi: "Tấn", ex: "1 ton = 1,000 kilograms." },
+          { en: "Quintal / Centner", vi: "Tạ", ex: "1 tạ = 100 kilograms." },
+          { en: "Dekagram / Yen unit", vi: "Yến", ex: "1 yến = 10 kilograms." },
+          { en: "Second", vi: "Giây", ex: "1 minute = 60 seconds." },
+          { en: "Century", vi: "Thế kỉ", ex: "1 century = 100 years." },
+          { en: "Square meter", vi: "Mét vuông (m²)", ex: "1 m² = 100 dm² = 10,000 cm²." },
+          { en: "Square decimeter", vi: "Đề-xi-mét vuông (dm²)", ex: "1 dm² = 100 cm²." },
+          { en: "Convert units", vi: "Đổi đơn vị đo", ex: "Convert 3 tons to kilograms: 3,000 kg." }
+        ],
+        quiz: [
+          {
+            type: "Nhận biết thuật ngữ",
+            q: "'Century' trong Toán học có nghĩa là gì?",
+            options: ["Thế kỉ (100 năm)", "Giây (60 giây/phút)", "Tấn (1 000 kg)", "Mét vuông"],
+            ans: 0,
+            hint: "1 century = 100 years = 1 thế kỉ."
+          },
+          {
+            type: "Chuyển đổi đơn vị",
+            q: "Convert 3 tons into kilograms. (Đổi 3 tấn ra ki-lô-gam)",
+            options: ["3,000 kg", "300 kg", "30 kg", "30,000 kg"],
+            ans: 0,
+            hint: "1 tấn = 1,000 kg nên 3 tấn = 3,000 kg."
+          },
+          {
+            type: "Chuyển đổi đơn vị",
+            q: "4 m² 3 dm² equals how many cm²? (4 m² 3 dm² bằng bao nhiêu cm²?)",
+            options: ["40,300 cm²", "4,300 cm²", "403,000 cm²", "43,000 cm²"],
+            ans: 0,
+            hint: "4 m² = 40,000 cm², 3 dm² = 300 cm² → 40,300 cm²."
+          },
+          {
+            type: "Toán đố song ngữ",
+            q: "A dog and a cat weigh 23 kg together. The cat is 15 kg lighter than the dog. How heavy is the dog?",
+            options: ["19 kg", "8 kg", "15 kg", "20 kg"],
+            ans: 0,
+            hint: "Cân nặng của chó = (23 + 15) : 2 = 19 kg."
+          }
+        ]
+      },
+      {
+        id: "part4",
+        code: "Phần 4",
+        title: "Phân số & Giải toán có lời văn",
+        en: "Fractions & Word Problems",
+        desc: "Tử số, mẫu số, phân số bằng nhau, so sánh phân số và bài toán thực tế.",
+        vocab: [
+          { en: "Fraction", vi: "Phân số", ex: "3/4 is a fraction." },
+          { en: "Numerator", vi: "Tử số", ex: "In 3/5, the numerator is 3." },
+          { en: "Denominator", vi: "Mẫu số", ex: "In 3/5, the denominator is 5." },
+          { en: "Equivalent fractions", vi: "Phân số bằng nhau", ex: "1/2 and 2/4 are equivalent fractions." },
+          { en: "Simplify a fraction", vi: "Rút gọn phân số", ex: "Simplify 6/9 to 2/3." },
+          { en: "Common denominator", vi: "Mẫu số chung", ex: "A common denominator for 1/2 and 1/3 is 6." },
+          { en: "Compare fractions", vi: "So sánh phân số", ex: "3/4 is greater than 1/4." },
+          { en: "Word problem", vi: "Bài toán có lời văn", ex: "Read the word problem carefully before solving." }
+        ],
+        quiz: [
+          {
+            type: "Nhận biết thuật ngữ",
+            q: "Trong phân số 3/7, từ nào chỉ 'Mẫu số'?",
+            options: ["Denominator", "Numerator", "Sum", "Product"],
+            ans: 0,
+            hint: "Denominator là mẫu số (ở dưới dấu gạch ngang)."
+          },
+          {
+            type: "Phân số",
+            q: "Simplify the fraction 6/9. (Rút gọn phân số 6/9)",
+            options: ["2/3", "3/4", "1/2", "4/5"],
+            ans: 0,
+            hint: "Chia cả tử và mẫu cho 3 được 2/3."
+          },
+          {
+            type: "Phân số",
+            q: "Which fraction is greater: 4/5 or 2/5? (Phân số nào lớn hơn?)",
+            options: ["4/5", "2/5", "They are equal", "Cannot tell"],
+            ans: 0,
+            hint: "Cùng mẫu số 5, tử số 4 > 2 nên 4/5 lớn hơn."
+          },
+          {
+            type: "Toán đố song ngữ",
+            q: "Lan ate 1/4 of a cake and Minh ate 2/4 of the cake. What fraction of the cake did they eat in total?",
+            options: ["3/4", "1/2", "2/8", "4/4"],
+            ans: 0,
+            hint: "1/4 + 2/4 = 3/4 chiếc bánh."
+          }
+        ]
+      }
     ];
 
-    let currentStudent = localStorage.getItem("tqd41_current_student") || "";
-    let progress = { numbers: [], geometry: [], quiz: [] };
-    let currentTopic = "numbers";
-    let currentWordIdx = 0;
-    let currentQuizIdx = 0;
-    let quizAnswered = false;
+    const STORAGE_KEY = "toan_song_ngu_4_1_state_v2";
+    let state = loadState();
+    let currentPartId = null;
+    let selectedMatchEn = null;
+    let selectedMatchVi = null;
+    let matchedCount = 0;
 
-    function loadProgress() {
-        if (!currentStudent) return;
-        document.getElementById("studentNameInput").value = currentStudent;
-        document.getElementById("welcomeText").innerText = `Xin chào ${currentStudent}! Chúc em học thật vui! 🎉`;
-        const saved = localStorage.getItem("tqd41_progress_" + currentStudent.toLowerCase().trim());
-        if (saved) {
-            progress = JSON.parse(saved);
-        } else {
-            progress = { numbers: [], geometry: [], quiz: [] };
-        }
-        updateDashboard();
+    function defaultState() {
+      return {
+        studentName: "",
+        webhookUrl: "",
+        vocabMarks: {}, // key: partId_index -> { known: number, review: number }
+        quizAnswers: {}, // key: partId_qIndex -> chosenOptionIndex
+        logs: []
+      };
     }
 
-    function saveProgress() {
-        if (!currentStudent) return;
-        localStorage.setItem("tqd41_progress_" + currentStudent.toLowerCase().trim(), JSON.stringify(progress));
-        updateDashboard();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
     function saveStudentName() {
-        const name = document.getElementById("studentNameInput").value.trim();
-        if (!name) {
-            alert("Em hãy nhập tên của mình trước khi bắt đầu nhé!");
-            return;
-        }
-        currentStudent = name;
-        localStorage.setItem("tqd41_current_student", currentStudent);
-        loadProgress();
+      const val = document.getElementById("studentNameInput").value.trim();
+      if (!val) {
+        alert("Cô/em hãy nhập tên học sinh trước nhé!");
+        return;
+      }
+      state.studentName = val;
+      saveState();
+      renderStudentLabel();
     }
 
-    function updateDashboard() {
-        const numPct = Math.round((progress.numbers.length / vocabData.numbers.length) * 100);
-        document.getElementById("prog-numbers").style.width = numPct + "%";
-        document.getElementById("text-numbers").innerText = `${numPct}% (${progress.numbers.length}/${vocabData.numbers.length} từ)`;
-
-        const geoPct = Math.round((progress.geometry.length / vocabData.geometry.length) * 100);
-        document.getElementById("prog-geometry").style.width = geoPct + "%";
-        document.getElementById("text-geometry").innerText = `${geoPct}% (${progress.geometry.length}/${vocabData.geometry.length} từ)`;
-
-        const quizPct = Math.round((progress.quiz.length / quizData.length) * 100);
-        document.getElementById("prog-quiz").style.width = quizPct + "%";
-        document.getElementById("text-quiz").innerText = `${quizPct}% (${progress.quiz.length}/${quizData.length} câu)`;
-    }
-
-    function openTopic(topic) {
-        if (!currentStudent) {
-            const inputName = document.getElementById("studentNameInput").value.trim();
-            if (inputName) {
-                saveStudentName();
-            } else {
-                alert("Em hãy nhập tên ở ô phía trên rồi bấm 'Bắt đầu học' để lưu kết quả nhé!");
-                document.getElementById("studentNameInput").focus();
-                return;
-            }
-        }
-        document.getElementById("homeView").style.display = "none";
-        if (topic === "numbers" || topic === "geometry") {
-            currentTopic = topic;
-            currentWordIdx = 0;
-            document.getElementById("vocabTopicTitle").innerText = topic === "numbers" ? "🔢 Số & Phép tính (Number & Calculation)" : "📐 Hình học & Đo lường (Geometry & Measurement)";
-            document.getElementById("vocabView").classList.add("active");
-            renderWord();
-        } else {
-            currentQuizIdx = 0;
-            document.getElementById("quizView").classList.add("active");
-            renderQuestion();
-        }
-    }
-
-    function goHome() {
-        document.getElementById("vocabView").classList.remove("active");
-        document.getElementById("quizView").classList.remove("active");
-        document.getElementById("homeView").style.display = "grid";
-        updateDashboard();
-    }
-
-    function renderWord() {
-        const list = vocabData[currentTopic];
-        const item = list[currentWordIdx];
-        document.getElementById("vocabCounter").innerText = `Từ ${currentWordIdx + 1} / ${list.length}`;
-        document.getElementById("wordEn").innerText = item.en;
-        document.getElementById("wordPhonetic").innerText = item.ph;
-        document.getElementById("wordVi").innerText = item.vi;
-        document.getElementById("wordEx").innerText = "Ví dụ: " + item.ex;
+    function renderStudentLabel() {
+      const input = document.getElementById("studentNameInput");
+      const label = document.getElementById("activeStudentLabel");
+      input.value = state.studentName || "";
+      label.textContent = state.studentName
+        ? `Đang học với tên: ${state.studentName}`
+        : "Chưa nhập tên — có thể nhập tên để lưu điểm riêng.";
     }
 
     function speakText(text) {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const msg = new SpeechSynthesisUtterance(text);
-            msg.lang = 'en-US';
-            msg.rate = 0.9;
-            window.speechSynthesis.speak(msg);
-        } else {
-            alert("Trình duyệt của em chưa hỗ trợ đọc giọng nói.");
-        }
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
     }
 
-    function speakCurrentWord() {
-        const item = vocabData[currentTopic][currentWordIdx];
-        speakText(item.en);
+    function getPartProgress(part) {
+      let knownWords = 0;
+      part.vocab.forEach((_, idx) => {
+        const m = state.vocabMarks[`${part.id}_${idx}`];
+        if (m && m.known > 0) knownWords++;
+      });
+      let correctQuiz = 0;
+      part.quiz.forEach((q, idx) => {
+        if (state.quizAnswers[`${part.id}_${idx}`] === q.ans) correctQuiz++;
+      });
+      const totalItems = part.vocab.length + part.quiz.length;
+      const doneItems = knownWords + correctQuiz;
+      const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+      return { knownWords, correctQuiz, pct };
     }
 
-    function prevWord() {
-        if (currentWordIdx > 0) {
-            currentWordIdx--;
-            renderWord();
-        }
+    function renderHome() {
+      const grid = document.getElementById("partsGrid");
+      grid.innerHTML = "";
+      COURSE_DATA.forEach((part) => {
+        const p = getPartProgress(part);
+        const card = document.createElement("div");
+        card.className = "part-card";
+        card.innerHTML = `
+          <div>
+            <span class="badge">${part.code} • ${part.vocab.length} từ • ${part.quiz.length} bài tập</span>
+            <h3 class="part-title">${part.title}</h3>
+            <div class="part-en">${part.en}</div>
+            <div class="part-desc">${part.desc}</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px;">
+              <span>Nhớ từ: <strong>${p.knownWords}/${part.vocab.length}</strong></span>
+              <span>Đúng bài: <strong>${p.correctQuiz}/${part.quiz.length}</strong></span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" style="width:${p.pct}%;"></div></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+              <span class="muted">Hoàn thành: <strong>${p.pct}%</strong></span>
+              <button class="btn btn-primary" onclick="openPart('${part.id}')">Vào học →</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
     }
 
-    function markLearnedAndNext() {
-        if (!progress[currentTopic].includes(currentWordIdx)) {
-            progress[currentTopic].push(currentWordIdx);
-            saveProgress();
-        }
-        const list = vocabData[currentTopic];
-        if (currentWordIdx < list.length - 1) {
-            currentWordIdx++;
-            renderWord();
-        } else {
-            alert("🎉 Chúc mừng em đã hoàn thành toàn bộ từ vựng chủ đề này!");
-            goHome();
-        }
+    function openHome() {
+      currentPartId = null;
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("partView").classList.add("hidden");
+      document.getElementById("teacherView").classList.add("hidden");
+      renderHome();
     }
 
-    function renderQuestion() {
-        quizAnswered = false;
-        const q = quizData[currentQuizIdx];
-        document.getElementById("quizCounter").innerText = `Câu ${currentQuizIdx + 1} / ${quizData.length}`;
-        document.getElementById("quizScoreText").innerText = `Đã làm đúng: ${progress.quiz.length}/${quizData.length}`;
-        document.getElementById("qEn").innerText = q.en;
-        document.getElementById("qVi").innerText = q.vi;
-        document.getElementById("explanationBox").style.display = "none";
-        document.getElementById("nextQuizBtn").style.display = "none";
+    function openPart(partId) {
+      currentPartId = partId;
+      const part = COURSE_DATA.find((p) => p.id === partId);
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("teacherView").classList.add("hidden");
+      document.getElementById("partView").classList.remove("hidden");
+      document.getElementById("partBadge").textContent = part.code;
+      document.getElementById("partHeading").textContent = part.title;
+      document.getElementById("partSub").textContent = `${part.en} — ${part.desc}`;
+      switchStage("vocab");
+    }
 
-        const container = document.getElementById("optionsContainer");
-        container.innerHTML = "";
-        const labels = ["A", "B", "C", "D"];
-        q.options.forEach((opt, idx) => {
-            const btn = document.createElement("button");
-            btn.className = "option-btn";
-            btn.innerText = `${labels[idx]}. ${opt}`;
-            btn.onclick = () => checkAnswer(idx, btn);
-            container.appendChild(btn);
+    function switchStage(stage) {
+      ["vocab", "game", "quiz"].forEach((s) => {
+        document.getElementById("tab" + s[0].toUpperCase() + s.slice(1)).classList.toggle("active", s === stage);
+        document.getElementById("stage" + s[0].toUpperCase() + s.slice(1)).classList.toggle("hidden", s !== stage);
+      });
+      const part = COURSE_DATA.find((p) => p.id === currentPartId);
+      if (stage === "vocab") renderVocabStage(part);
+      if (stage === "game") renderGameStage(part);
+      if (stage === "quiz") renderQuizStage(part);
+    }
+
+    function markVocab(part, idx, isKnown) {
+      const key = `${part.id}_${idx}`;
+      if (!state.vocabMarks[key]) state.vocabMarks[key] = { known: 0, review: 0 };
+      if (isKnown) state.vocabMarks[key].known++;
+      else state.vocabMarks[key].review++;
+
+      const item = part.vocab[idx];
+      addLog({
+        student: state.studentName || "Học sinh lớp 4/1",
+        partTitle: part.title,
+        type: isKnown ? "Từ vựng (Đã nhớ)" : "Từ vựng (Cần ôn lại)",
+        scoreText: `${item.en} → ${item.vi}`,
+        pct: isKnown ? 100 : 0
+      });
+      saveState();
+      renderVocabStage(part);
+    }
+
+    function renderVocabStage(part) {
+      const box = document.getElementById("stageVocab");
+      box.innerHTML = `<div class="vocab-grid"></div>`;
+      const grid = box.firstChild;
+      part.vocab.forEach((v, idx) => {
+        const m = state.vocabMarks[`${part.id}_${idx}`] || { known: 0, review: 0 };
+        const statusBadge = m.known > m.review
+          ? `<span class="pill-ok">Đã nhớ (${m.known})</span>`
+          : (m.review > 0 ? `<span class="pill-review">Cần ôn (${m.review})</span>` : `<span class="muted">Chưa đánh dấu</span>`);
+
+        const el = document.createElement("div");
+        el.className = "vocab-item";
+        el.innerHTML = `
+          <div class="vocab-top">
+            <div>
+              <div class="vocab-en">${idx + 1}. ${v.en}</div>
+              <div class="vocab-vi">${v.vi}</div>
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="vocab-ex">${v.ex}</div>
+          <div class="vocab-actions">
+            <button class="btn btn-light" onclick="speakText('${v.en.replace(/'/g, "\\'")}')">🔊 Nghe</button>
+            <button class="btn btn-success" onclick="markVocab(COURSE_DATA.find(x=>x.id==='${part.id}'), ${idx}, true)">Đã nhớ</button>
+            <button class="btn btn-light" onclick="markVocab(COURSE_DATA.find(x=>x.id==='${part.id}'), ${idx}, false)">Cần ôn lại</button>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderGameStage(part) {
+      const sample = shuffle(part.vocab).slice(0, 5);
+      selectedMatchEn = null;
+      selectedMatchVi = null;
+      matchedCount = 0;
+
+      const box = document.getElementById("stageGame");
+      box.innerHTML = `
+        <p class="muted">Chọn 1 từ tiếng Anh ở cột trái và nối với nghĩa tiếng Việt tương ứng ở cột phải:</p>
+        <div class="match-board">
+          <div class="match-col" id="colEn"></div>
+          <div class="match-col" id="colVi"></div>
+        </div>
+        <div id="matchStatus" style="margin-top:12px; font-weight:700;"></div>
+        <button class="btn btn-primary" style="margin-top:10px;" onclick="renderGameStage(COURSE_DATA.find(x=>x.id==='${part.id}'))">Chơi lượt mới</button>
+      `;
+
+      const colEn = document.getElementById("colEn");
+      const colVi = document.getElementById("colVi");
+
+      shuffle(sample).forEach((item) => {
+        const b = document.createElement("button");
+        b.className = "match-btn";
+        b.textContent = item.en;
+        b.dataset.key = item.en;
+        b.onclick = () => {
+          if (b.classList.contains("matched")) return;
+          colEn.querySelectorAll(".match-btn").forEach((x) => x.classList.remove("selected"));
+          b.classList.add("selected");
+          selectedMatchEn = item.en;
+          checkMatchPair(part, sample.length);
+        };
+        colEn.appendChild(b);
+      });
+
+      shuffle(sample).forEach((item) => {
+        const b = document.createElement("button");
+        b.className = "match-btn";
+        b.textContent = item.vi;
+        b.dataset.key = item.en;
+        b.onclick = () => {
+          if (b.classList.contains("matched")) return;
+          colVi.querySelectorAll(".match-btn").forEach((x) => x.classList.remove("selected"));
+          b.classList.add("selected");
+          selectedMatchVi = item.en;
+          checkMatchPair(part, sample.length);
+        };
+        colVi.appendChild(b);
+      });
+    }
+
+    function checkMatchPair(part, totalPairs) {
+      if (!selectedMatchEn || !selectedMatchVi) return;
+      const enBtn = [...document.querySelectorAll("#colEn .match-btn")].find((b) => b.classList.contains("selected"));
+      const viBtn = [...document.querySelectorAll("#colVi .match-btn")].find((b) => b.classList.contains("selected"));
+      const status = document.getElementById("matchStatus");
+
+      if (selectedMatchEn === selectedMatchVi) {
+        enBtn.classList.remove("selected");
+        viBtn.classList.remove("selected");
+        enBtn.classList.add("matched");
+        viBtn.classList.add("matched");
+        matchedCount++;
+        status.style.color = "var(--success)";
+        status.textContent = `Chính xác! Đã nối ${matchedCount}/${totalPairs} cặp.`;
+        if (matchedCount === totalPairs) {
+          status.textContent = `Hoàn thành xuất sắc cả ${totalPairs}/${totalPairs} cặp từ vựng!`;
+          addLog({
+            student: state.studentName || "Học sinh lớp 4/1",
+            partTitle: part.title,
+            type: "Trò chơi nối từ vựng",
+            scoreText: `${totalPairs}/${totalPairs} cặp`,
+            pct: 100
+          });
+          saveState();
+        }
+      } else {
+        enBtn.classList.add("wrong");
+        viBtn.classList.add("wrong");
+        status.style.color = "var(--danger)";
+        status.textContent = "Chưa khớp, hãy thử lại nhé!";
+        setTimeout(() => {
+          enBtn.classList.remove("wrong", "selected");
+          viBtn.classList.remove("wrong", "selected");
+        }, 550);
+      }
+      selectedMatchEn = null;
+      selectedMatchVi = null;
+    }
+
+    function renderQuizStage(part) {
+      const box = document.getElementById("stageQuiz");
+      box.innerHTML = "";
+      part.quiz.forEach((item, qIdx) => {
+        const chosen = state.quizAnswers[`${part.id}_${qIdx}`];
+        const qCard = document.createElement("div");
+        qCard.className = "q-box";
+        qCard.innerHTML = `
+          <span class="q-type">Dạng: ${item.type}</span>
+          <div style="font-weight:700; font-size:15px;">Câu ${qIdx + 1}. ${item.q}</div>
+          <div class="opt-list"></div>
+          <div class="muted" style="margin-top:8px;">Gợi ý: ${item.hint}</div>
+        `;
+        const optList = qCard.querySelector(".opt-list");
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.textContent = optText;
+          if (chosen !== undefined) {
+            if (oIdx === item.ans) btn.classList.add("correct");
+            else if (oIdx === chosen && chosen !== item.ans) btn.classList.add("incorrect");
+          }
+          btn.onclick = () => {
+            state.quizAnswers[`${part.id}_${qIdx}`] = oIdx;
+            const isCorrect = oIdx === item.ans;
+            addLog({
+              student: state.studentName || "Học sinh lớp 4/1",
+              partTitle: part.title,
+              type: item.type,
+              scoreText: isCorrect ? `Đúng (Câu ${qIdx + 1})` : `Sai (Câu ${qIdx + 1})`,
+              pct: isCorrect ? 100 : 0
+            });
+            saveState();
+            renderQuizStage(part);
+          };
+          optList.appendChild(btn);
         });
+        box.appendChild(qCard);
+      });
     }
 
-    function speakCurrentQuestion() {
-        speakText(quizData[currentQuizIdx].en);
+    function addLog(entry) {
+      const log = {
+        time: new Date().toLocaleString("vi-VN"),
+        ...entry
+      };
+      state.logs.unshift(log);
+      if (state.logs.length > 500) state.logs.length = 500;
+      if (state.webhookUrl) {
+        fetch(state.webhookUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(log)
+        }).catch(() => {});
+      }
     }
 
-    function checkAnswer(selectedIdx, btnElement) {
-        if (quizAnswered) return;
-        quizAnswered = true;
-        const q = quizData[currentQuizIdx];
-        const allBtns = document.querySelectorAll(".option-btn");
-        allBtns.forEach(b => b.disabled = true);
-
-        const expBox = document.getElementById("explanationBox");
-        if (selectedIdx === q.correct) {
-            btnElement.classList.add("correct");
-            expBox.style.background = "#F0FDF4";
-            expBox.style.borderColor = "#BBF7D0";
-            expBox.style.color = "#166534";
-            expBox.innerHTML = `✅ <strong>Chính xác!</strong> ${q.explain}`;
-            if (!progress.quiz.includes(currentQuizIdx)) {
-                progress.quiz.push(currentQuizIdx);
-                saveProgress();
-            }
-            document.getElementById("quizScoreText").innerText = `Đã làm đúng: ${progress.quiz.length}/${quizData.length}`;
-        } else {
-            btnElement.classList.add("wrong");
-            allBtns[q.correct].classList.add("correct");
-            expBox.style.background = "#FEF2F2";
-            expBox.style.borderColor = "#FECACA";
-            expBox.style.color = "#991B1B";
-            expBox.innerHTML = `❌ <strong>Chưa đúng rồi!</strong> ${q.explain}`;
-        }
-        expBox.style.display = "block";
-        document.getElementById("nextQuizBtn").style.display = "inline-block";
+    function openTeacher() {
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("partView").classList.add("hidden");
+      document.getElementById("teacherView").classList.remove("hidden");
+      document.getElementById("webhookUrlInput").value = state.webhookUrl || "";
+      renderTeacherStats();
     }
 
-    function nextQuestion() {
-        if (currentQuizIdx < quizData.length - 1) {
-            currentQuizIdx++;
-            renderQuestion();
-        } else {
-            alert(`🏆 Tuyệt vời! Em đã hoàn thành bộ bài tập Toán Song ngữ với ${progress.quiz.length}/${quizData.length} câu đúng!`);
-            goHome();
-        }
+    function renderTeacherStats() {
+      const totalLogs = state.logs.length;
+      const uniqueStudents = new Set(state.logs.map((l) => l.student)).size;
+      const quizLogs = state.logs.filter((l) => !l.type.startsWith("Từ vựng") && !l.type.startsWith("Trò chơi"));
+      const avgQuiz = quizLogs.length
+        ? Math.round(quizLogs.reduce((acc, x) => acc + x.pct, 0) / quizLogs.length)
+        : 0;
+
+      document.getElementById("teacherStatsCards").innerHTML = `
+        <div class="stat-box"><div class="muted">Tổng lượt tương tác</div><div class="stat-num">${totalLogs}</div></div>
+        <div class="stat-box"><div class="muted">Học sinh tham gia</div><div class="stat-num">${uniqueStudents}</div></div>
+        <div class="stat-box"><div class="muted">Tỷ lệ đúng bài tập</div><div class="stat-num">${avgQuiz}%</div></div>
+      `;
+
+      // Bảng thống kê theo phần & dạng
+      const groupMap = {};
+      state.logs.forEach((l) => {
+        const k = `${l.partTitle}|||${l.type}`;
+        if (!groupMap[k]) groupMap[k] = { part: l.partTitle, type: l.type, count: 0, sumPct: 0 };
+        groupMap[k].count++;
+        groupMap[k].sumPct += l.pct;
+      });
+      const typeTbody = document.querySelector("#typeStatsTable tbody");
+      typeTbody.innerHTML = Object.values(groupMap).length
+        ? Object.values(groupMap).map((g) => `
+            <tr>
+              <td>${g.part}</td>
+              <td>${g.type}</td>
+              <td>${g.count}</td>
+              <td><strong>${Math.round(g.sumPct / g.count)}%</strong></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" class="muted">Chưa có dữ liệu làm bài.</td></tr>`;
+
+      // Bảng từ vựng cần ôn lại
+      const vocabTbody = document.querySelector("#vocabStatsTable tbody");
+      const vocabRows = [];
+      COURSE_DATA.forEach((part) => {
+        part.vocab.forEach((v, idx) => {
+          const m = state.vocabMarks[`${part.id}_${idx}`] || { known: 0, review: 0 };
+          vocabRows.push({ part: part.title, en: v.en, vi: v.vi, known: m.known, review: m.review });
+        });
+      });
+      vocabRows.sort((a, b) => b.review - a.review);
+      vocabTbody.innerHTML = vocabRows.map((r) => `
+        <tr>
+          <td>${r.part}</td>
+          <td><strong>${r.en}</strong></td>
+          <td>${r.vi}</td>
+          <td>${r.known}</td>
+          <td><strong style="color:${r.review > 0 ? "var(--danger)" : "inherit"};">${r.review}</strong></td>
+        </tr>
+      `).join("");
+
+      // Nhật ký gần đây
+      const logsTbody = document.querySelector("#logsTable tbody");
+      logsTbody.innerHTML = state.logs.slice(0, 40).length
+        ? state.logs.slice(0, 40).map((l) => `
+            <tr>
+              <td>${l.time}</td>
+              <td>${l.student}</td>
+              <td>${l.partTitle}</td>
+              <td>${l.type}</td>
+              <td>${l.scoreText}</td>
+              <td>${l.pct}%</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" class="muted">Chưa có bản ghi nào.</td></tr>`;
     }
 
-    if (currentStudent) {
-        loadProgress();
+    function saveWebhookUrl() {
+      state.webhookUrl = document.getElementById("webhookUrlInput").value.trim();
+      saveState();
+      alert("Đã lưu liên kết Google Sheets!");
     }
-</script>
+
+    function clearAllStats() {
+      if (!confirm("Xóa toàn bộ dữ liệu thử nghiệm hiện tại trên trình duyệt?")) return;
+      state.vocabMarks = {};
+      state.quizAnswers = {};
+      state.logs = [];
+      saveState();
+      renderTeacherStats();
+    }
+
+    function exportCSV() {
+      const headers = ["Thoi_gian", "Hoc_sinh", "Phan_hoc", "Dang_bai", "Ket_qua", "Ty_le_phan_tram"];
+      const rows = state.logs.map((l) => [l.time, l.student, l.partTitle, l.type, l.scoreText, l.pct]);
+      const csvContent = "\uFEFF" + [headers, ...rows]
+        .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Thong_ke_Toan_song_ngu_4_1.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderStudentLabel();
+    renderHome();
+  </script>
 </body>
 </html>
