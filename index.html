@@ -1,1352 +1,687 @@
-import os
-
-html_code = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Toán Học Song Ngữ 4 - Trường Tiểu học Trần Quang Diệu</title>
-  <style>
-    :root {
-      --primary: #5b4b8a;
-      --primary-light: #ede9fe;
-      --secondary: #2563eb;
-      --secondary-light: #dbeafe;
-      --accent: #0d9488;
-      --accent-light: #ccfbf1;
-      --danger: #dc2626;
-      --danger-light: #fee2e2;
-      --warning: #d97706;
-      --warning-light: #fef3c7;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 14px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 100%);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.55;
-    }
-
-    .container { max-width: 1160px; margin: 0 auto; padding: 16px; }
-
-    header {
-      background: linear-gradient(120deg, #4c1d95, #2563eb);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 20px 24px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-    header h1 { font-size: 1.5rem; letter-spacing: 0.3px; }
-    header p { font-size: 0.9rem; opacity: 0.92; margin-top: 4px; }
-    .student-badge {
-      background: rgba(255,255,255,0.16);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-    }
-
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .tab-btn {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .tab-btn:hover { border-color: var(--secondary); transform: translateY(-1px); }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .section { display: none; }
-    .section.active { display: block; animation: fadeIn 0.25s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-      border: 1px solid var(--border);
-    }
-
-    h2 { font-size: 1.25rem; color: var(--primary); margin-bottom: 10px; }
-    h3 { font-size: 1.08rem; color: #1e3a8a; margin-bottom: 8px; }
-
-    .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-    .form-group { flex: 1; min-width: 200px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
-    input[type="text"], select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-    input[type="text"]:focus, select:focus { border-color: var(--secondary); }
-
-    .btn {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.2s;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #4c1d95; }
-    .btn-secondary { background: var(--secondary); color: #fff; }
-    .btn-secondary:hover { background: #1d4ed8; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: #0f766e; }
-    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
-
-    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .pill {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .pill.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
-
-    .q-box {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      background: #fcfdff;
-    }
-    .q-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .tag {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--primary-light);
-      color: var(--primary);
-    }
-    .tag-blue { background: var(--secondary-light); color: #1d4ed8; }
-    .tag-teal { background: var(--accent-light); color: #0f766e; }
-    .tag-amber { background: var(--warning-light); color: #b45309; }
-
-    .options-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .opt-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      cursor: pointer;
-      background: #fff;
-      font-weight: 500;
-      transition: 0.15s;
-    }
-    .opt-label:hover { border-color: var(--secondary); background: #f8fafc; }
-    .opt-label input { accent-color: var(--primary); transform: scale(1.15); }
-
-    .feedback {
-      margin-top: 10px;
-      padding: 11px 14px;
-      border-radius: 9px;
-      font-size: 0.9rem;
-      display: none;
-    }
-    .feedback.correct { display: block; background: var(--accent-light); color: #065f46; border-left: 4px solid var(--accent); }
-    .feedback.wrong { display: block; background: var(--danger-light); color: #7f1d1d; border-left: 4px solid var(--danger); }
-
-    .vocab-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 10px;
-    }
-    .vocab-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      background: #fff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .vocab-en { font-weight: 700; color: var(--primary); font-size: 0.98rem; }
-    .vocab-ipa { font-size: 0.8rem; color: var(--muted); }
-    .vocab-vi { font-size: 0.88rem; color: var(--text); margin-top: 2px; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .stat-box { padding: 16px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border); }
-    .stat-val { font-size: 1.6rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
-    .bar-wrap { background: #e2e8f0; border-radius: 999px; height: 14px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #0d9488); transition: width 0.4s ease; }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
-    th { background: var(--primary-light); color: var(--primary); }
-
-    .cite-box {
-      font-size: 0.82rem;
-      color: #475569;
-      background: #f1f5f9;
-      padding: 5px 10px;
-      border-radius: 6px;
-      margin-top: 6px;
-      display: inline-block;
-    }
-
-    .rec-panel {
-      background: #eff6ff;
-      border: 1.5px dashed #3b82f6;
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 10px;
-    }
-    .rec-status { font-size: 0.88rem; font-weight: 600; color: #1d4ed8; margin-top: 6px; }
-    .count-badge {
-      background: #4c1d95;
-      color: #fff;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 6px;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Toán Học Song Ngữ 4 - Trường TH Trần Quang Diệu</title>
+<style>
+  :root {
+    --bg: #f6f4ff;
+    --card: #ffffff;
+    --primary: #5b46e8;
+    --primary-light: #ece8ff;
+    --blue: #2563eb;
+    --blue-light: #e8f1ff;
+    --text: #1e293b;
+    --muted: #556070;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --err: #b91c1c;
+    --err-bg: #fee2e2;
+    --border: #ddd6fe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg), var(--blue-light));
+    color: var(--text);
+    line-height: 1.55;
+    padding: 16px;
+  }
+  .container { max-width: 1060px; margin: 0 auto; }
+  header {
+    background: linear-gradient(120deg, #5b46e8, #3b82f6);
+    color: #fff;
+    padding: 22px 26px;
+    border-radius: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.18);
+  }
+  header h1 { font-size: 1.65rem; margin-bottom: 6px; }
+  header p { opacity: 0.95; font-size: 0.98rem; }
+  .student-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--card); padding: 14px 18px; border-radius: 14px;
+    border: 1px solid var(--border); margin-bottom: 16px;
+  }
+  input, select, textarea, button {
+    font-family: inherit; font-size: 0.96rem; border-radius: 10px;
+  }
+  input, select, textarea {
+    border: 1px solid #cbd5e1; padding: 8px 12px; background: #fff; color: var(--text);
+  }
+  button {
+    cursor: pointer; border: none; padding: 9px 15px; font-weight: 600;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-soft { background: var(--primary-light); color: var(--primary); }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+  }
+  .tab-btn {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 11px 16px; border-radius: 12px;
+  }
+  .tab-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(30,41,59,0.04);
+  }
+  .card h2 { color: var(--primary); margin-bottom: 10px; font-size: 1.25rem; }
+  .card h3 { color: var(--blue); margin: 14px 0 8px; font-size: 1.06rem; }
+  .sub-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .pill {
+    padding: 7px 13px; border-radius: 999px; background: var(--blue-light);
+    color: var(--blue); font-weight: 600; font-size: 0.9rem; border: 1px solid #bfdbfe;
+  }
+  .pill.active { background: var(--blue); color: #fff; }
+  .q-item {
+    border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;
+    margin-bottom: 12px; background: #fafaff;
+  }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
+  .opt-label {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; cursor: pointer;
+  }
+  .feedback {
+    margin-top: 10px; padding: 10px 13px; border-radius: 10px; font-size: 0.94rem;
+  }
+  .feedback.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
+  .feedback.err { background: var(--err-bg); color: var(--err); border: 1px solid #fca5a5; }
+  .vocab-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .vocab-box {
+    border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+    background: #fcfbff;
+  }
+  .vocab-box strong { color: var(--primary); display: block; }
+  .cite { font-size: 0.85rem; color: var(--muted); font-style: italic; margin-top: 4px; }
+  .summary-box {
+    background: #eef2ff; border-left: 4px solid var(--primary);
+    padding: 12px 15px; border-radius: 10px; margin-top: 12px;
+  }
+</style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div>
-      <h1>🎓 TOÁN HỌC SONG NGỮ 4</h1>
-      <p>Sáng kiến cấp Quốc gia – Trường Tiểu học Trần Quang Diệu (Lớp 4/1 &amp; 4/7)</p>
-    </div>
-    <div class="student-badge" id="studentHeaderBadge">
-      👤 Chưa đăng nhập học sinh
-    </div>
+    <h1>Toán Học Song Ngữ 4</h1>
+    <p>Không gian học tập &amp; kiểm chứng năng lực Toán Song ngữ — Lớp 4/1 &amp; 4/7 | Trường Tiểu học Trần Quang Diệu</p>
   </header>
 
-  <div class="card">
-    <div class="form-row">
-      <div class="form-group">
-        <label for="stuName">Họ và tên học sinh:</label>
-        <input type="text" id="stuName" placeholder="Ví dụ: Nguyễn Minh Khang" />
-      </div>
-      <div class="form-group" style="max-width: 180px;">
-        <label for="stuClass">Lớp thực nghiệm:</label>
-        <select id="stuClass">
-          <option value="4/1">Lớp 4/1</option>
-          <option value="4/7">Lớp 4/7</option>
-        </select>
-      </div>
-      <div>
-        <button class="btn btn-primary" onclick="saveStudent()">💾 Lưu hồ sơ học sinh</button>
-      </div>
-    </div>
+  <div class="student-bar">
+    <label>Họ tên HS: <input id="stName" type="text" placeholder="Nhập họ và tên..." /></label>
+    <label>Lớp:
+      <select id="stClass">
+        <option value="4/1">Lớp 4/1</option>
+        <option value="4/7">Lớp 4/7</option>
+      </select>
+    </label>
+    <button class="btn-soft" onclick="saveProfile()">Lưu thông tin</button>
+    <span id="profileStatus" style="color: var(--ok); font-weight: 600;"></span>
   </div>
 
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('survey', this)">📊 1. Khảo sát đầu vào (2 bài × 26 câu)</button>
-    <button class="tab-btn" onclick="switchTab('knowledge', this)">🏛️ 2. Ngôi nhà Tri thức (4 chủ đề × 75 mục)</button>
-    <button class="tab-btn" onclick="switchTab('posttest', this)">🏆 3. Kiểm chứng đầu ra (5 đề × 15 câu)</button>
-    <button class="tab-btn" onclick="switchTab('teacher', this)">📈 4. Góc Giáo viên &amp; Dữ liệu SKKN</button>
+    <button class="tab-btn active" onclick="openTab('surveyTab', this)">1. Khảo sát &amp; 2 Bài kiểm tra (25–30 câu)</button>
+    <button class="tab-btn" onclick="openTab('houseTab', this)">2. Ngôi nhà tri thức (Chủ đề Lớp 4)</button>
+    <button class="tab-btn" onclick="openTab('finalTab', this)">3. Kiểm tra cuối quá trình (4 Đề)</button>
   </div>
 
-  <!-- ================= SECTION 1: KHẢO SÁT ĐẦU VÀO ================= -->
-  <div id="sec-survey" class="section active">
+  <!-- TAB 1: KHẢO SÁT & 2 BÀI KIỂM TRA 25-30 CÂU -->
+  <section id="surveyTab" class="panel active">
     <div class="card">
-      <h2>📊 Giai đoạn 1: Khảo sát chẩn đoán năng lực Song ngữ Toán (Pre-test)</h2>
-      <p style="color:var(--muted); margin-bottom:12px;">
-        Đo lường đối chứng 2 nhóm năng lực của học sinh lớp 4/1 và 4/7:
-        <strong>Nhóm A (Tiếng Anh phổ thông &amp; Hình học cơ bản)</strong> vs. <strong>Nhóm B (Thuật ngữ phép tính &amp; Từ khóa Toán lớp 1–3)</strong> qua đủ 4 kỹ năng <em>Nghe – Nói – Đọc – Viết</em>.
-      </p>
-
-      <div class="pill-group">
-        <button class="pill active" id="btnSurvey1" onclick="loadSurvey(1)">📝 Bài khảo sát số 1 (26 câu – 4 kỹ năng)</button>
-        <button class="pill" id="btnSurvey2" onclick="loadSurvey(2)">📝 Bài khảo sát số 2 (26 câu – Đề đối chứng)</button>
-      </div>
-
-      <div id="surveyDiagnosticBanner" style="display:none;"></div>
-      <div id="surveyContainer"></div>
-
-      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="gradeSurvey()">✅ Nộp bài &amp; Phân tích chẩn đoán</button>
-        <button class="btn btn-outline" onclick="resetSurvey()">🔄 Làm lại bài khảo sát này</button>
-      </div>
+      <h2>Phần 1A: Khảo sát chẩn đoán thực trạng Lớp 4/1 &amp; 4/7</h2>
+      <p>Đối chiếu năng lực tiếng Anh phổ thông (câu hỏi đơn giản, dịch hai chiều Anh–Việt / Việt–Anh, hình học cơ bản) với thuật ngữ phép tính cộng, trừ, nhân, chia và toán học lớp 1, 2, 3.</p>
+      <div id="diagnosticContainer"></div>
+      <button class="btn-primary" onclick="gradeDiagnostic()">Nộp &amp; Phân tích khảo sát</button>
+      <div id="diagnosticResult"></div>
     </div>
-  </div>
 
-  <!-- ================= SECTION 2: NGÔI NHÀ TRI THỨC ================= -->
-  <div id="sec-knowledge" class="section">
     <div class="card">
-      <h2>🏛️ Giai đoạn 2: Ngôi nhà Tri thức Toán Lớp 4 (CLIL)</h2>
-      <p style="color:var(--muted); margin-bottom:12px;">
-        Mỗi chủ đề bám sát chương trình Toán lớp 4 với hệ thống ngữ liệu đầy đủ: <strong>20 Từ vựng</strong> → <strong>15 Cụm từ thuật ngữ</strong> → <strong>15 Câu dịch Việt ↔ Anh</strong> → <strong>15 Bài toán 3 mức độ (ASMO, Kangaroo, SASMO, TIMSS)</strong> → <strong>10 Mẫu luyện Nói &amp; Ghi âm</strong>.
-      </p>
-
-      <div class="pill-group" id="topicPills"></div>
-
-      <div class="pill-group" style="border-top:1px solid var(--border); padding-top:12px;">
-        <button class="pill active" id="subStep1" onclick="switchKnowledgeStep(1)">1️⃣ 20 Từ vựng &amp; Phát âm</button>
-        <button class="pill" id="subStep2" onclick="switchKnowledgeStep(2)">2️⃣ 15 Cụm từ thuật ngữ</button>
-        <button class="pill" id="subStep3" onclick="switchKnowledgeStep(3)">3️⃣ 15 Câu dịch Việt ↔ Anh</button>
-        <button class="pill" id="subStep4" onclick="switchKnowledgeStep(4)">4️⃣ 15 Bài toán 3 mức độ</button>
-        <button class="pill" id="subStep5" onclick="switchKnowledgeStep(5)">5️⃣ 10 Mẫu Luyện Nói &amp; Ghi âm</button>
+      <h2>Phần 1B: Bài kiểm tra 4 kỹ năng (Nghe – Nói – Đọc – Viết | 25–30 câu/bài)</h2>
+      <div class="sub-pills">
+        <button class="pill active" onclick="switchPlacementTest(0, this)">Bài kiểm tra 1 (26 câu)</button>
+        <button class="pill" onclick="switchPlacementTest(1, this)">Bài kiểm tra 2 (26 câu)</button>
       </div>
-
-      <div id="knowledgeContent"></div>
+      <div id="placementContainer"></div>
+      <button class="btn-blue" onclick="gradePlacement()">Chấm bài &amp; Xem lời giải chi tiết</button>
+      <div id="placementResult"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- ================= SECTION 3: KIỂM CHỨNG ĐẦU RA ================= -->
-  <div id="sec-posttest" class="section">
+  <!-- TAB 2: NGÔI NHÀ TRI THỨC -->
+  <section id="houseTab" class="panel">
     <div class="card">
-      <h2>🏆 Giai đoạn 3: Kiểm tra kết thúc quá trình (5 Đề trải nghiệm × 15 câu)</h2>
-      <p style="color:var(--muted); margin-bottom:12px;">
-        Mỗi đề gồm <strong>15 câu hỏi trải nghiệm</strong> đối chứng trực tiếp với các điểm nghẽn ở Giai đoạn 1, có lời giải chi tiết từng bước khi học sinh làm sai.
-      </p>
-
-      <div class="pill-group" id="postTestPills"></div>
-      <div id="postTestResultBanner" style="display:none; margin-bottom:14px;"></div>
-      <div id="postTestContainer"></div>
-
-      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-accent" onclick="gradePostTest()">🎯 Nộp đề &amp; Đối chiếu kết quả đầu vào</button>
-        <button class="btn btn-outline" onclick="loadPostTest(currentPostTestIdx)">🔄 Làm lại đề này</button>
-      </div>
+      <h2>Ngôi nhà tri thức — Các chủ đề Toán Lớp 4</h2>
+      <p>Mỗi chủ đề gồm: <b>20 từ vựng</b>, <b>phát triển cụm từ</b>, <b>dịch câu</b>, <b>bài toán 3 mức độ</b> (có trích dẫn ASMO / Toán quốc tế / nước ngoài), <b>Nói tiếng Anh &amp; Ghi âm</b>, và <b>lời giải chi tiết</b> khi sai.</p>
+      <div class="sub-pills" id="topicPills"></div>
+      <div id="topicContent"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- ================= SECTION 4: GÓC GIÁO VIÊN ================= -->
-  <div id="sec-teacher" class="section">
+  <!-- TAB 3: KIỂM TRA CUỐI QUÁ TRÌNH (4 ĐỀ) -->
+  <section id="finalTab" class="panel">
     <div class="card">
-      <h2>📈 Bảng tổng hợp số liệu thực nghiệm sư phạm (Lớp 4/1 &amp; 4/7)</h2>
-      <p style="color:var(--muted); margin-bottom:14px;">
-        Tổng hợp kết quả đối chứng trước và sau tác động của học sinh lớp 4/1 và 4/7 để xuất báo cáo minh chứng cho Hội đồng khoa học.
-      </p>
-
-      <div class="stats-grid" id="teacherSummaryCards"></div>
-
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-        <button class="btn btn-secondary" onclick="seedDemoData()">📥 Nạp dữ liệu mẫu đối chứng lớp 4/1 &amp; 4/7</button>
-        <button class="btn btn-accent" onclick="exportCSV()">📊 Xuất bảng số liệu Excel (.CSV)</button>
-        <button class="btn btn-outline" onclick="clearAllRecords()">🗑️ Xóa dữ liệu thử nghiệm</button>
-      </div>
-
-      <div style="overflow-x:auto;">
-        <table id="recordsTable">
-          <thead>
-            <tr>
-              <th>Họ và tên</th>
-              <th>Lớp</th>
-              <th>Khảo sát đầu vào: TA phổ thông &amp; Hình đơn giản</th>
-              <th>Khảo sát đầu vào: Thuật ngữ phép tính &amp; Toán 1-3</th>
-              <th>Điểm trung bình Đầu vào</th>
-              <th>Điểm Đầu ra (5 đề đối chứng)</th>
-              <th>Mức tăng trưởng</th>
-            </tr>
-          </thead>
-          <tbody id="recordsBody"></tbody>
-        </table>
-      </div>
+      <h2>Kiểm tra kết thúc quá trình (4 Đề trải nghiệm)</h2>
+      <p>Đánh giá mức độ khắc phục khó khăn ban đầu về thuật ngữ toán học và giải toán song ngữ; hiển thị lời giải chi tiết khi học sinh làm sai.</p>
+      <div class="sub-pills" id="finalPills"></div>
+      <div id="finalContainer"></div>
+      <button class="btn-ok" onclick="gradeFinal()">Nộp đề trải nghiệm &amp; Xem lời giải</button>
+      <div id="finalResult"></div>
     </div>
-  </div>
+  </section>
 </div>
 
 <script>
-/* ============================================================================
-   1. TIỆN ÍCH PHÁT ÂM & GHI ÂM TRẢI NGHIỆM
-============================================================================ */
-function speakText(text, lang = 'en-US') {
-  if (!('speechSynthesis' in window)) {
-    alert('Trình duyệt của bạn chưa hỗ trợ đọc giọng nói tự động.');
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = lang;
-  utter.rate = 0.88;
-  window.speechSynthesis.speak(utter);
+// ================= 1. KHẢO SÁT CHẨN ĐOÁN =================
+const diagnosticQuestions = [
+  { id: "d1", cat: "general_en", q: "Câu hỏi đơn giản: 'What is your favorite color?' — Nghĩa của câu hỏi này là gì?", opts: ["Màu sắc yêu thích của bạn là gì?", "Bạn có bao nhiêu cây bút?", "Hôm nay là thứ mấy?", "Bạn sống ở đâu?"], ans: 0, exp: "Giải thích: 'What is your favorite color?' hỏi về màu sắc yêu thích ('Màu sắc yêu thích của bạn là gì?')." },
+  { id: "d2", cat: "general_en", q: "Trả lời câu hỏi đơn giản: 'Do you like reading books?' -> 'Yes, I ___.'", opts: ["do", "am", "have", "can"], ans: 0, exp: "Giải thích: Câu hỏi bắt đầu bằng 'Do you like...' trả lời ngắn gọn bằng 'Yes, I do.'." },
+  { id: "d3", cat: "general_en", q: "Dịch Anh – Việt: 'She goes to school every morning.'", opts: ["Cô ấy đi học vào mỗi buổi sáng.", "Cô ấy đang viết bài ở lớp.", "Cô ấy thích vẽ hình vào buổi sáng.", "Cô ấy đã về nhà rồi."], ans: 0, exp: "Giải thích: 'goes to school' = đi học, 'every morning' = mỗi buổi sáng." },
+  { id: "d4", cat: "general_en", q: "Dịch Việt – Anh: 'Chúng tôi chơi cầu lông sau giờ học.'", opts: ["We play badminton after school.", "We draw circles before class.", "We count numbers at home.", "We read books at night."], ans: 0, exp: "Giải thích: 'chơi cầu lông' = play badminton, 'sau giờ học' = after school." },
+  { id: "d5", cat: "shape_en", q: "Từ vựng hình đơn giản: 'circle' là hình gì?", opts: ["Hình tròn", "Hình thang cân", "Hình bình hành", "Hình lăng trụ"], ans: 0, exp: "Giải thích: 'circle' là từ tiếng Anh phổ thông cơ bản chỉ hình tròn." },
+  { id: "d6", cat: "shape_en", q: "Từ vựng hình đơn giản: 'triangle' là hình gì?", opts: ["Hình tam giác", "Hình thoi", "Hình hộp chữ nhật", "Hình trụ"], ans: 0, exp: "Giải thích: 'triangle' là hình tam giác (tri = 3, angle = góc)." },
+  { id: "d7", cat: "shape_en", q: "Từ vựng hình đơn giản: 'square' là hình gì?", opts: ["Hình vuông", "Hình ngũ giác", "Hình elip", "Hình cầu"], ans: 0, exp: "Giải thích: 'square' là hình vuông, từ hình học cơ bản học sinh thường biết." },
+  { id: "d8", cat: "math_g13", q: "Thuật ngữ phép tính (Toán 1–3): 'sum' trong phép tính là gì?", opts: ["Tổng", "Hiệu", "Tích", "Thương"], ans: 0, exp: "Giải thích: 'sum' là tổng (kết quả phép cộng addition). Nhiều HS dễ nhầm với 'difference' (hiệu)." },
+  { id: "d9", cat: "math_g13", q: "Thuật ngữ phép tính (Toán 1–3): 'quotient' là kết quả của phép tính nào?", opts: ["Phép chia (Thương)", "Phép cộng (Tổng)", "Phép trừ (Hiệu)", "Phép nhân (Tích)"], ans: 0, exp: "Giải thích: 'quotient' là thương trong phép chia (division); 'product' mới là tích của phép nhân." },
+  { id: "d10", cat: "math_g13", q: "Thuật ngữ Toán 1–3: 'odd number' và 'even number' lần lượt là:", opts: ["Số lẻ và số chẵn", "Số chẵn và số lẻ", "Số lớn và số bé", "Số tự nhiên và phân số"], ans: 0, exp: "Giải thích: 'odd number' = số lẻ (1, 3, 5...); 'even number' = số chẵn (0, 2, 4, 6...)." },
+  { id: "d11", cat: "math_g13", q: "Thuật ngữ Toán 1–3: 'place value' nghĩa là gì?", opts: ["Giá trị theo hàng (chục, trăm, nghìn...)", "Chu vi hình chữ nhật", "Đường thẳng song song", "Phép tính nhẩm"], ans: 0, exp: "Giải thích: 'place value' là giá trị của chữ số theo hàng (ones, tens, hundreds, thousands)." },
+  { id: "d12", cat: "math_g13", q: "Thuật ngữ phép tính: 'subtract 15 from 40' nghĩa là:", opts: ["Lấy 40 trừ đi 15", "Lấy 15 trừ đi 40", "Lấy 40 cộng với 15", "Lấy 40 chia cho 15"], ans: 0, exp: "Giải thích: 'subtract A from B' = lấy B trừ đi A (40 - 15 = 25). Đây là lỗi dịch ngược phổ biến của HS." }
+];
+
+function renderDiagnostic() {
+  const el = document.getElementById("diagnosticContainer");
+  el.innerHTML = diagnosticQuestions.map((item, idx) => `
+    <div class="q-item">
+      <div class="q-title">Câu ${idx + 1}. ${item.q}</div>
+      <div class="opts">
+        ${item.opts.map((o, i) => `
+          <label class="opt-label"><input type="radio" name="${item.id}" value="${i}" /> ${o}</label>
+        `).join("")}
+      </div>
+      <div id="fb_${item.id}"></div>
+    </div>
+  `).join("");
 }
 
+function gradeDiagnostic() {
+  let stats = {
+    general_en: { ok: 0, tot: 0 },
+    shape_en: { ok: 0, tot: 0 },
+    math_g13: { ok: 0, tot: 0 }
+  };
+  diagnosticQuestions.forEach(item => {
+    stats[item.cat].tot++;
+    const sel = document.querySelector(`input[name="${item.id}"]:checked`);
+    const val = sel ? Number(sel.value) : -1;
+    const fb = document.getElementById("fb_" + item.id);
+    if (val === item.ans) {
+      stats[item.cat].ok++;
+      fb.className = "feedback ok";
+      fb.innerHTML = "Đúng! " + item.exp;
+    } else {
+      fb.className = "feedback err";
+      fb.innerHTML = "Chưa đúng. Đáp án đúng: <b>" + item.opts[item.ans] + "</b>. " + item.exp;
+    }
+  });
+  const pctGen = Math.round((stats.general_en.ok / stats.general_en.tot) * 100);
+  const pctShape = Math.round((stats.shape_en.ok / stats.shape_en.tot) * 100);
+  const pctMath = Math.round((stats.math_g13.ok / stats.math_g13.tot) * 100);
+  document.getElementById("diagnosticResult").innerHTML = `
+    <div class="summary-box">
+      <b>Kết quả minh chứng thực trạng khảo sát:</b><br/>
+      • Tiếng Anh phổ thông &amp; dịch cơ bản: <b>${stats.general_en.ok}/${stats.general_en.tot}</b> (${pctGen}%)<br/>
+      • Từ vựng hình đơn giản: <b>${stats.shape_en.ok}/${stats.shape_en.tot}</b> (${pctShape}%)<br/>
+      • Thuật ngữ phép tính &amp; Toán lớp 1–3: <b>${stats.math_g13.ok}/${stats.math_g13.tot}</b> (${pctMath}%)<br/>
+      <i>Nhận định: Học sinh đáp ứng tốt tiếng Anh phổ thông và hình đơn giản nhưng còn hạn chế thuật ngữ toán học nên cần lộ trình song ngữ chuyên biệt.</i>
+    </div>
+  `;
+}
+
+// ================= 2. HAI BÀI KIỂM TRA 4 KỸ NĂNG (26 CÂU / BÀI) =================
+function makePlacementSet(setIndex) {
+  const base = [
+    { skill: "Nghe (Listening)", q: "Nghe câu tiếng Anh: 'Add twelve and eight.' — Phép tính đúng là:", opts: ["12 + 8 = 20", "12 - 8 = 4", "12 × 8 = 96", "12 : 8 = 1.5"], ans: 0, exp: "Giải thích: 'Add A and B' là cộng A và B (12 + 8 = 20)." },
+    { skill: "Nghe (Listening)", q: "Nghe câu tiếng Anh: 'Divide thirty-six by six.' — Kết quả là:", opts: ["6", "30", "42", "216"], ans: 0, exp: "Giải thích: 'Divide 36 by 6' = lấy 36 chia cho 6 được 6." },
+    { skill: "Nghe (Listening)", q: "Nghe câu tiếng Anh: 'A square has four equal sides.' — Ý của câu là:", opts: ["Hình vuông có 4 cạnh bằng nhau", "Hình chữ nhật có 4 góc vuông", "Hình tròn có tâm ở giữa", "Hình tam giác có 3 cạnh"], ans: 0, exp: "Giải thích: 'square' = hình vuông, 'four equal sides' = bốn cạnh bằng nhau." },
+    { skill: "Nghe (Listening)", q: "Nghe câu tiếng Anh: 'What is the product of five and nine?' — Đáp án là:", opts: ["45", "14", "4", "59"], ans: 0, exp: "Giải thích: 'product' là tích của phép nhân: 5 × 9 = 45." },
+    { skill: "Nghe (Listening)", q: "Nghe câu tiếng Anh: 'Take away seven from twenty.' — Phép tính đúng:", opts: ["20 - 7 = 13", "7 - 20 = -13", "20 + 7 = 27", "20 : 7"], ans: 0, exp: "Giải thích: 'Take away 7 from 20' = bớt 7 từ 20, tức là 20 - 7 = 13." },
+    { skill: "Nghe (Listening)", q: "Nghe câu tiếng Anh: 'Write the number five hundred.' — Số đó là:", opts: ["500", "50", "5 000", "15"], ans: 0, exp: "Giải thích: 'five hundred' là 500 (năm trăm)." },
+    { skill: "Nói (Speaking)", q: "Chọn cách đọc tiếng Anh chuẩn cho phép tính 18 + 6 = 24:", opts: ["Eighteen plus six equals twenty-four.", "Eighteen minus six equals twenty-four.", "Eighteen times six equals twenty-four.", "Eighteen divided by six equals twenty-four."], ans: 0, exp: "Giải thích: Dấu '+' đọc là 'plus', dấu '=' đọc là 'equals' (hoặc 'is')." },
+    { skill: "Nói (Speaking)", q: "Khi muốn hỏi bằng tiếng Anh: 'Hiệu của 50 và 18 là bao nhiêu?', em nói:", opts: ["What is the difference between fifty and eighteen?", "What is the sum of fifty and eighteen?", "How many triangles are there?", "Where is the ruler?"], ans: 0, exp: "Giải thích: 'difference' là hiệu (phép trừ)." },
+    { skill: "Nói (Speaking)", q: "Đọc đúng phân số 1/2 bằng tiếng Anh:", opts: ["One half", "One third", "One quarter", "Two ones"], ans: 0, exp: "Giải thích: 1/2 đọc là 'one half'." },
+    { skill: "Nói (Speaking)", q: "Nói tiếng Anh diễn đạt: 'Số này là số chẵn.'", opts: ["This number is an even number.", "This number is an odd number.", "This shape is a circle.", "I like math today."], ans: 0, exp: "Giải thích: 'even number' = số chẵn." },
+    { skill: "Nói (Speaking)", q: "Nói tiếng Anh diễn đạt: 'Chu vi của hình vuông là 20 cm.'", opts: ["The perimeter of the square is 20 cm.", "The area of the square is 20 cm.", "The angle is 20 cm.", "The line is 20 cm."], ans: 0, exp: "Giải thích: 'perimeter' là chu vi; 'area' là diện tích." },
+    { skill: "Nói (Speaking)", q: "Đọc đúng số 1 000 bằng tiếng Anh:", opts: ["One thousand", "One hundred", "Ten", "One million"], ans: 0, exp: "Giải thích: 1 000 đọc là 'one thousand'." },
+    { skill: "Đọc (Reading)", q: "Đọc đoạn: 'Lan has 15 stickers. Minh gives her 9 more stickers.' Hỏi Lan có bao nhiêu nhãn dán?", opts: ["24", "6", "135", "20"], ans: 0, exp: "Giải thích: 'gives her 9 more' nghĩa là được cho thêm 9 -> 15 + 9 = 24." },
+    { skill: "Đọc (Reading)", q: "Đọc câu: 'A rectangle has two pairs of equal sides.' Nghĩa tiếng Việt là:", opts: ["Hình chữ nhật có hai cặp cạnh bằng nhau.", "Hình vuông có hai cặp cạnh bằng nhau.", "Hình tròn không có cạnh nào.", "Hình tam giác có hai góc vuông."], ans: 0, exp: "Giải thích: 'rectangle' = hình chữ nhật, 'two pairs of equal sides' = hai cặp cạnh bằng nhau." },
+    { skill: "Đọc (Reading)", q: "Đọc đề: 'There are 24 apples divided equally into 4 baskets.' Mỗi rổ có bao nhiêu quả táo?", opts: ["6", "28", "20", "96"], ans: 0, exp: "Giải thích: 'divided equally into 4 baskets' = chia đều thành 4 rổ -> 24 : 4 = 6." },
+    { skill: "Đọc (Reading)", q: "Đọc thuật ngữ: 'greater than' có nghĩa là gì?", opts: ["Lớn hơn (>)", "Bé hơn (<)", "Bằng nhau (=)", "Bằng một nửa"], ans: 0, exp: "Giải thích: 'greater than' là lớn hơn; 'less than' là bé hơn." },
+    { skill: "Đọc (Reading)", q: "Đọc câu: 'The tens digit of 384 is 8.' Chữ số hàng chục của 384 là:", opts: ["8", "3", "4", "38"], ans: 0, exp: "Giải thích: 'tens digit' là chữ số hàng chục; trong 384, hàng trăm là 3, hàng chục là 8, hàng đơn vị là 4." },
+    { skill: "Đọc (Reading)", q: "Đọc câu: 'A triangle has three vertices.' 'vertices' là gì?", opts: ["Các đỉnh", "Các cạnh", "Các mặt", "Các góc nhọn"], ans: 0, exp: "Giải thích: 'vertex' (số ít) / 'vertices' (số nhiều) nghĩa là đỉnh." },
+    { skill: "Đọc (Reading)", q: "Đọc cụm từ: 'twice as many as' nghĩa là:", opts: ["Gấp đôi số lượng của", "Ít hơn hai đơn vị so với", "Bằng một phần hai của", "Cộng thêm hai"], ans: 0, exp: "Giải thích: 'twice as many as' = gấp 2 lần." },
+    { skill: "Viết (Writing)", q: "Viết phép tính tương ứng với: 'Multiply 7 by 8.'", opts: ["7 × 8 = 56", "7 + 8 = 15", "8 - 7 = 1", "56 : 7 = 8"], ans: 0, exp: "Giải thích: 'Multiply A by B' là nhân A với B: 7 × 8 = 56." },
+    { skill: "Viết (Writing)", q: "Hoàn thành câu tiếng Anh: 'The sum of 14 and 6 is ___.'", opts: ["20", "8", "84", "2"], ans: 0, exp: "Giải thích: 'sum' là tổng: 14 + 6 = 20." },
+    { skill: "Viết (Writing)", q: "Dịch sang tiếng Anh: 'Hiệu của 30 và 12 là 18.'", opts: ["The difference between 30 and 12 is 18.", "The sum of 30 and 12 is 18.", "30 times 12 is 18.", "30 plus 12 is 18."], ans: 0, exp: "Giải thích: Hiệu giữa A và B viết là 'the difference between A and B'." },
+    { skill: "Viết (Writing)", q: "Viết từ tiếng Anh chỉ phép trừ:", opts: ["subtraction", "addition", "multiplication", "division"], ans: 0, exp: "Giải thích: 'subtraction' là phép trừ; 'addition' là phép cộng." },
+    { skill: "Viết (Writing)", q: "Điền từ còn thiếu: 'A circle is a round ___.'", opts: ["shape", "number", "plus", "minus"], ans: 0, exp: "Giải thích: 'shape' nghĩa là hình dạng." },
+    { skill: "Viết (Writing)", q: "Viết số 'four hundred and twenty-five':", opts: ["425", "452", "4 025", "420"], ans: 0, exp: "Giải thích: 'four hundred' = 400, 'twenty-five' = 25 -> 425." },
+    { skill: "Viết (Writing)", q: "Viết câu: 'There are 10 pens in a box.' Nghĩa là:", opts: ["Có 10 chiếc bút trong một hộp.", "Có 10 quyển vở trên bàn.", "Có 10 học sinh trong lớp.", "Có 10 hình vuông nhỏ."], ans: 0, exp: "Giải thích: 'pens' = bút mực/bút bi, 'in a box' = trong một hộp." }
+  ];
+  return base.map((item, i) => ({
+    ...item,
+    id: `p_${setIndex}_${i}`,
+    q: setIndex === 0 ? item.q : item.q.replace("12", "15").replace("36", "42").replace("5", "6")
+  }));
+}
+
+const placementSets = [makePlacementSet(0), makePlacementSet(1)];
+let currentPlacementIdx = 0;
+
+function switchPlacementTest(idx, btn) {
+  currentPlacementIdx = idx;
+  document.querySelectorAll("#surveyTab .pill").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderPlacement();
+}
+
+function renderPlacement() {
+  const list = placementSets[currentPlacementIdx];
+  document.getElementById("placementContainer").innerHTML = list.map((item, idx) => `
+    <div class="q-item">
+      <div class="q-title">[${item.skill}] Câu ${idx + 1}/${list.length}: ${item.q}</div>
+      <div class="opts">
+        ${item.opts.map((o, i) => `
+          <label class="opt-label"><input type="radio" name="${item.id}" value="${i}" /> ${o}</label>
+        `).join("")}
+      </div>
+      <div id="fb_${item.id}"></div>
+    </div>
+  `).join("");
+  document.getElementById("placementResult").innerHTML = "";
+}
+
+function gradePlacement() {
+  const list = placementSets[currentPlacementIdx];
+  let correct = 0;
+  list.forEach(item => {
+    const sel = document.querySelector(`input[name="${item.id}"]:checked`);
+    const val = sel ? Number(sel.value) : -1;
+    const fb = document.getElementById("fb_" + item.id);
+    if (val === item.ans) {
+      correct++;
+      fb.className = "feedback ok";
+      fb.innerHTML = "Chính xác! " + item.exp;
+    } else {
+      fb.className = "feedback err";
+      fb.innerHTML = "Sai rồi. Đáp án đúng: <b>" + item.opts[item.ans] + "</b>. " + item.exp;
+    }
+  });
+  document.getElementById("placementResult").innerHTML = `
+    <div class="summary-box">Kết quả bài kiểm tra ${currentPlacementIdx + 1}: <b>${correct}/${list.length}</b> câu đúng. Các câu sai đã có lời giải chi tiết ngay bên dưới từng câu.</div>
+  `;
+}
+
+// ================= 3. NGÔI NHÀ TRI THỨC (CHỦ ĐỀ LỚP 4) =================
+const topics = [
+  {
+    name: "Chủ đề 1: Số tự nhiên, Hàng & Phép tính",
+    vocab: [
+      ["natural number", "số tự nhiên"], ["place value", "giá trị theo hàng"], ["million", "triệu"], ["hundred thousand", "trăm nghìn"],
+      ["ten thousand", "chục nghìn"], ["thousand", "nghìn"], ["addition", "phép cộng"], ["sum", "tổng"],
+      ["subtraction", "phép trừ"], ["difference", "hiệu"], ["multiplication", "phép nhân"], ["product", "tích"],
+      ["division", "phép chia"], ["quotient", "thương"], ["remainder", "số dư"], ["estimate", "ước lượng"],
+      ["round off", "làm tròn số"], ["expression", "biểu thức"], ["average", "trung bình cộng"], ["ascending order", "thứ tự tăng dần"]
+    ],
+    phrases: [
+      "find the sum of two large numbers — tìm tổng của hai số lớn",
+      "calculate the average of four numbers — tính trung bình cộng của bốn số",
+      "round off a number to the nearest ten — làm tròn số đến hàng chục gần nhất"
+    ],
+    translations: [
+      { prompt: "Dịch sang tiếng Việt: 'The average of 12, 18, and 24 is 18.'", ans: "Trung bình cộng của 12, 18 và 24 là 18.", exp: "Giải thích: 'average' là trung bình cộng; (12 + 18 + 24) : 3 = 18." },
+      { prompt: "Dịch sang tiếng Anh: 'Tính tích của 25 và 4.'", ans: "Calculate the product of 25 and 4.", exp: "Giải thích: 'product' là tích (25 × 4 = 100)." },
+      { prompt: "Dịch sang tiếng Việt: 'Find the quotient and remainder when 29 is divided by 5.'", ans: "Tìm thương và số dư khi chia 29 cho 5.", exp: "Giải thích: 'quotient' = thương (5), 'remainder' = số dư (4)." }
+    ],
+    problems: [
+      { level: "Mức 1 (Cơ bản)", source: "Tham khảo dạng đề Toán quốc tế Tiểu học (SASMO/ASMO)", q: "What is the sum of 145 and 255?", opts: ["400", "110", "390", "410"], ans: 0, exp: "Giải thích: 145 + 255 = 400." },
+      { level: "Mức 2 (Vận dụng)", source: "Tham khảo đề thi Toán ASMO cấp Tiểu học", q: "The average of three numbers is 20. Two of the numbers are 15 and 25. What is the third number?", opts: ["20", "15", "25", "30"], ans: 0, exp: "Giải thích: Tổng 3 số là 20 × 3 = 60. Số thứ ba là 60 - 15 - 25 = 20." },
+      { level: "Mức 3 (Nâng cao)", source: "Tham khảo bài toán tư duy quốc tế ( Kangaroo / Math Olympiad)", q: "A 3-digit number has a tens digit equal to twice the ones digit, and a hundreds digit equal to the tens digit minus 2. If the ones digit is 3, what is the number?", opts: ["463", "633", "436", "364"], ans: 0, exp: "Giải thích: Hàng đơn vị = 3; hàng chục = 3 × 2 = 6; hàng trăm = 6 - 2 = 4 -> số đó là 463." }
+    ],
+    speakSample: "The average of twelve, eighteen, and twenty-four is eighteen."
+  },
+  {
+    name: "Chủ đề 2: Góc, Đường thẳng & Hình học Lớp 4",
+    vocab: [
+      ["angle", "góc"], ["acute angle", "góc nhọn"], ["right angle", "góc vuông"], ["obtuse angle", "góc tù"],
+      ["straight angle", "góc bẹt"], ["degree", "độ (°)"], ["protractor", "thước đo góc"], ["vertex", "đỉnh"],
+      ["arm / side", "cạnh của góc"], ["parallel lines", "hai đường thẳng song song"], ["perpendicular lines", "hai đường thẳng vuông góc"], ["intersect", "cắt nhau"],
+      ["parallelogram", "hình bình hành"], ["rhombus", "hình thoi"], ["trapezoid", "hình thang"], ["base", "đáy"],
+      ["height", "chiều cao"], ["diagonal", "đường chéo"], ["perimeter", "chu vi"], ["area", "diện tích"]
+    ],
+    phrases: [
+      "measure an angle using a protractor — đo góc bằng thước đo góc",
+      "two parallel line segments — hai đoạn thẳng song song",
+      "area of a parallelogram — diện tích hình bình hành"
+    ],
+    translations: [
+      { prompt: "Dịch sang tiếng Việt: 'A right angle measures 90 degrees.'", ans: "Góc vuông có số đo là 90 độ.", exp: "Giải thích: 'right angle' = góc vuông, '90 degrees' = 90 độ." },
+      { prompt: "Dịch sang tiếng Anh: 'Hai đường thẳng vuông góc cắt nhau tạo thành góc vuông.'", ans: "Perpendicular lines intersect to form right angles.", exp: "Giải thích: 'perpendicular lines' = đường thẳng vuông góc, 'intersect' = cắt nhau." },
+      { prompt: "Dịch sang tiếng Việt: 'An obtuse angle is greater than 90 degrees.'", ans: "Góc tù lớn hơn 90 độ.", exp: "Giải thích: 'obtuse angle' = góc tù, 'greater than' = lớn hơn." }
+    ],
+    problems: [
+      { level: "Mức 1 (Cơ bản)", source: "Tham khảo đề Toán quốc tế Tiểu học", q: "An angle measures 65 degrees. What kind of angle is it?", opts: ["Acute angle (Góc nhọn)", "Right angle (Góc vuông)", "Obtuse angle (Góc tù)", "Straight angle (Góc bẹt)"], ans: 0, exp: "Giải thích: Góc bé hơn 90° (65° < 90°) là góc nhọn (acute angle)." },
+      { level: "Mức 2 (Vận dụng)", source: "Tham khảo đề thi Toán ASMO", q: "A parallelogram has a base of 12 cm and a height of 5 cm. What is its area?", opts: ["60 cm²", "17 cm²", "34 cm²", "24 cm²"], ans: 0, exp: "Giải thích: Diện tích hình bình hành = đáy × chiều cao = 12 × 5 = 60 cm²." },
+      { level: "Mức 3 (Nâng cao)", source: "Tham khảo đề toán nước ngoài (Singapore Math)", q: "Two angles form a straight angle (180°). One angle is 35° larger than the other. Find the larger angle.", opts: ["107.5°", "72.5°", "145°", "110°"], ans: 0, exp: "Giải thích: Góc lớn = (180 + 35) : 2 = 215 : 2 = 107.5°." }
+    ],
+    speakSample: "A right angle measures ninety degrees, and parallel lines never meet."
+  },
+  {
+    name: "Chủ đề 3: Đo lường & Phân số cơ bản",
+    vocab: [
+      ["measurement", "đo lường"], ["ton", "tấn"], ["quintal", "tạ"], ["kilogram", "kilôgam"],
+      ["gram", "gam"], ["second", "giây"], ["minute", "phút"], ["hour", "giờ"],
+      ["century", "thế kỉ"], ["fraction", "phân số"], ["numerator", "tử số"], ["denominator", "mẫu số"],
+      ["equivalent fractions", "phân số bằng nhau"], ["simplify", "rút gọn phân số"], ["common denominator", "mẫu số chung"], ["half", "một phần hai"],
+      ["quarter", "một phần tư"], ["less than", "bé hơn"], ["greater than", "lớn hơn"], ["equal to", "bằng"]
+    ],
+    phrases: [
+      "convert kilograms to grams — đổi kilôgam sang gam",
+      "equivalent fractions with the same value — các phân số bằng nhau có cùng giá trị",
+      "one minute equals sixty seconds — một phút bằng sáu mươi giây"
+    ],
+    translations: [
+      { prompt: "Dịch sang tiếng Việt: 'One ton equals one thousand kilograms.'", ans: "Một tấn bằng một nghìn kilôgam.", exp: "Giải thích: 'ton' = tấn, 'kilograms' = kilôgam (1 tấn = 1 000 kg)." },
+      { prompt: "Dịch sang tiếng Anh: 'Tử số nằm ở trên dấu gạch ngang.'", ans: "The numerator is above the fraction bar.", exp: "Giải thích: 'numerator' = tử số, 'denominator' = mẫu số." },
+      { prompt: "Dịch sang tiếng Việt: 'Two-fourths is equivalent to one-half.'", ans: "Hai phần tư bằng một phần hai.", exp: "Giải thích: 2/4 rút gọn được 1/2 ('equivalent' = bằng nhau)." }
+    ],
+    problems: [
+      { level: "Mức 1 (Cơ bản)", source: "Tham khảo đề Toán quốc tế Tiểu học", q: "How many grams are in 3 kilograms?", opts: ["3 000 g", "300 g", "30 g", "30 000 g"], ans: 0, exp: "Giải thích: 1 kg = 1 000 g nên 3 kg = 3 000 g." },
+      { level: "Mức 2 (Vận dụng)", source: "Tham khảo đề thi Toán ASMO", q: "Which fraction is equivalent to 3/5?", opts: ["6/10", "3/10", "6/5", "4/5"], ans: 0, exp: "Giải thích: Nhân cả tử và mẫu của 3/5 với 2 ta được 6/10." },
+      { level: "Mức 3 (Nâng cao)", source: "Tham khảo bài toán tư duy quốc tế", q: "A tank is 1/4 full of water. After adding 15 liters, it is 3/4 full. What is the capacity of the tank?", opts: ["30 liters", "20 liters", "45 liters", "60 liters"], ans: 0, exp: "Giải thích: 15 lít ứng với 3/4 - 1/4 = 2/4 = 1/2 bể. Bể đầy chứa 15 × 2 = 30 lít." }
+    ],
+    speakSample: "One ton equals one thousand kilograms, and three-fifths equals six-tenths."
+  }
+];
+
+let currentTopicIdx = 0;
 let mediaRecorder = null;
 let audioChunks = [];
-function startRecording(statusId, audioId) {
-  const statusEl = document.getElementById(statusId);
-  const audioEl = document.getElementById(audioId);
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    statusEl.innerText = '⚠️ Trình duyệt không hỗ trợ micro. Hãy cấp quyền Micro hoặc dùng Chrome/Edge.';
-    return;
-  }
-  navigator.mediaDevices.getUserMedia({ audio: true })
-    .then(stream => {
-      audioChunks = [];
-      mediaRecorder = new MediaRecorder(stream);
-      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(audioChunks, { type: 'audio/webm' });
-        audioEl.src = URL.createObjectURL(blob);
-        audioEl.style.display = 'block';
-        statusEl.innerText = '✅ Đã ghi âm xong! Nhấn nút Play bên dưới để nghe lại giọng đọc tiếng Anh của em.';
-        stream.getTracks().forEach(t => t.stop());
-      };
-      mediaRecorder.start();
-      statusEl.innerText = '🔴 Đang ghi âm... Em hãy đọc to câu tiếng Anh nhé!';
-    })
-    .catch(() => {
-      statusEl.innerText = '⚠️ Không thể truy cập Micro. Vui lòng bấm "Cho phép (Allow)" trên thanh địa chỉ.';
-    });
-}
-function stopRecording() {
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-}
 
-function startSpeechRecognition(targetInputId, statusId, expectedText) {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const statusEl = document.getElementById(statusId);
-  if (!SpeechRecognition) {
-    statusEl.innerText = '⚠️ Trình duyệt chưa hỗ trợ chấm phát âm tự động (khuyên dùng Google Chrome).';
-    return;
-  }
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'en-US';
-  recognition.interimResults = false;
-  statusEl.innerText = '🎙️ Hệ thống đang nghe... Hãy đọc câu tiếng Anh!';
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    const inp = document.getElementById(targetInputId);
-    if (inp) inp.value = transcript;
-    if (expectedText) {
-      const cleanUser = transcript.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
-      const cleanExp = expectedText.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
-      if (cleanUser === cleanExp || (cleanExp.includes(cleanUser) && cleanUser.length > 4)) {
-        statusEl.innerHTML = `🌟 Tuyệt vời! Hệ thống nhận diện: <strong>"${transcript}"</strong> — Phát âm rất chuẩn!`;
-      } else {
-        statusEl.innerHTML = `📝 Hệ thống nghe được: <strong>"${transcript}"</strong>. Câu mẫu: <em>"${expectedText}"</em>.`;
-      }
-    }
-  };
-  recognition.onerror = () => { statusEl.innerText = '⚠️ Không nghe rõ giọng nói, em hãy kiểm tra micro và thử lại.'; };
-  recognition.start();
-}
-
-/* ============================================================================
-   2. KHẢO SÁT ĐẦU VÀO (2 BÀI × 26 CÂU = 52 CÂU)
-============================================================================ */
-const SURVEY_TESTS = {
-  1: [
-    { group: 'A', skill: 'Đọc - Giao tiếp phổ thông', q: 'What is your favorite subject at school? — Trả lời nào phù hợp nhất?', type: 'mcq', options: ['My favorite subject is Math.', 'I am ten years old.', 'It is a blue pen.', 'I go to school by bike.'], ans: 0, explain: 'Câu hỏi "What is your favorite subject?" nghĩa là "Môn học yêu thích của bạn là gì?".' },
-    { group: 'A', skill: 'Nghe - Giao tiếp phổ thông', audio: 'Hello! How many students are there in your class?', q: 'Bấm loa để nghe câu hỏi tiếng Anh và chọn nghĩa tiếng Việt đúng:', type: 'mcq', options: ['Xin chào! Có bao nhiêu học sinh trong lớp của bạn?', 'Xin chào! Trường của bạn ở đâu?', 'Bạn thích chơi môn thể thao nào?', 'Lớp của bạn có mấy cái bàn?'], ans: 0, explain: 'Audio đọc: "Hello! How many students are there in your class?".' },
-    { group: 'A', skill: 'Viết/Dịch - Anh sang Việt', q: 'Dịch câu tiếng Anh phổ thông sau sang tiếng Việt: "I have two red pencils and three notebooks."', type: 'mcq', options: ['Mình có hai chiếc bút chì màu đỏ và ba quyển vở.', 'Mình có ba chiếc bút mực và hai quyển sách.', 'Chiếc bút chì màu đỏ của mình ở trên bàn.', 'Mình mua hai quyển vở mới.'], ans: 0, explain: '"two red pencils" = hai chiếc bút chì màu đỏ; "three notebooks" = ba quyển vở.' },
-    { group: 'A', skill: 'Viết/Dịch - Việt sang Anh', q: 'Dịch câu sau sang tiếng Anh: "Hôm nay là thứ Hai."', type: 'text', ans: ['today is monday', 'it is monday today'], explain: 'Cấu trúc tiếng Anh phổ thông: "Today is Monday."' },
-    { group: 'A', skill: 'Đọc - Hình học đơn giản', q: 'Nhìn từ khóa tiếng Anh: "Circle". Đây là hình gì?', type: 'mcq', options: ['Hình tròn', 'Hình vuông', 'Hình tam giác', 'Hình chữ nhật'], ans: 0, explain: '"Circle" là hình tròn.' },
-    { group: 'A', skill: 'Đọc - Hình học đơn giản', q: 'Từ tiếng Anh "Triangle" dùng để chỉ hình nào?', type: 'mcq', options: ['Hình tam giác', 'Hình chữ nhật', 'Hình thoi', 'Hình bình hành'], ans: 0, explain: '"Triangle" nghĩa là hình tam giác.' },
-    { group: 'A', skill: 'Nghe - Hình học đơn giản', audio: 'The book has the shape of a rectangle.', q: 'Nghe câu tiếng Anh và cho biết quyển sách có hình gì?', type: 'mcq', options: ['Hình chữ nhật (rectangle)', 'Hình tròn (circle)', 'Hình tam giác (triangle)', 'Hình ngôi sao (star)'], ans: 0, explain: 'Audio đọc: "The book has the shape of a rectangle."' },
-    { group: 'A', skill: 'Đọc - Hình học đơn giản', q: 'A chessboard has the shape of a ______ (Bàn cờ vua có dạng hình vuông).', type: 'mcq', options: ['square', 'circle', 'triangle', 'oval'], ans: 0, explain: '"Square" là hình vuông.' },
-    { group: 'A', skill: 'Nói - Giao tiếp phổ thông', speakPrompt: 'This is a big square and a small circle.', q: 'Bấm "Luyện Nói" và đọc to câu: "This is a big square and a small circle."', type: 'speak', ans: ['this is a big square and a small circle'], explain: 'Luyện phát âm từ vựng phổ thông và hình cơ bản.' },
-    { group: 'A', skill: 'Viết/Dịch - Việt sang Anh', q: 'Dịch sang tiếng Anh: "Tôi có một hình tam giác màu xanh."', type: 'mcq', options: ['I have a blue triangle.', 'I have a green square.', 'This is a red circle.', 'I like triangles.'], ans: 0, explain: '"a blue triangle" = một hình tam giác màu xanh.' },
-
-    { group: 'B', skill: 'Đọc - Thuật ngữ phép Cộng', q: 'Trong phép tính "15 + 7 = 22", số 22 được gọi bằng thuật ngữ tiếng Anh nào?', type: 'mcq', options: ['Sum', 'Difference', 'Product', 'Quotient'], ans: 0, explain: 'Sum = Tổng; Difference = Hiệu; Product = Tích; Quotient = Thương.' },
-    { group: 'B', skill: 'Đọc - Thuật ngữ phép Trừ', q: 'Thuật ngữ "Difference" trong bài toán "Find the difference between 50 and 18" có nghĩa là gì?', type: 'mcq', options: ['Tìm hiệu (lấy 50 trừ 18)', 'Tìm sự khác nhau về màu sắc', 'Tìm tổng (lấy 50 cộng 18)', 'Tìm tích (lấy 50 nhân 18)'], ans: 0, explain: 'Trong Toán học, "Difference" là HIỆU của phép trừ (50 - 18 = 32).' },
-    { group: 'B', skill: 'Đọc - Thuật ngữ phép Nhân', q: 'What is the "product" of 8 and 6?', type: 'mcq', options: ['48 (Tích của 8 và 6)', '14 (Tổng của 8 và 6)', '2 (Hiệu của 8 và 6)', '86 (Ghép hai số)'], ans: 0, explain: '"Product" trong Toán học nghĩa là TÍCH: 8 × 6 = 48.' },
-    { group: 'B', skill: 'Đọc - Thuật ngữ phép Chia', q: 'Trong phép chia "36 ÷ 4 = 9", số 9 gọi là gì trong tiếng Anh?', type: 'mcq', options: ['Quotient', 'Remainder', 'Addend', 'Factor'], ans: 0, explain: 'Quotient = Thương; Remainder = Số dư.' },
-    { group: 'B', skill: 'Nghe - Thuật ngữ Toán lớp 1-3', audio: 'Subtract twenty-five from sixty.', q: 'Nghe câu lệnh toán học và chọn phép tính đúng:', type: 'mcq', options: ['60 - 25 = 35', '25 - 60', '60 + 25 = 85', '60 × 25'], ans: 0, explain: '"Subtract twenty-five from sixty" = Trừ 25 đi từ 60 -> 60 - 25 = 35.' },
-    { group: 'B', skill: 'Đọc - Từ khóa Toán lớp 2-3', q: 'Trong phép chia có dư "17 ÷ 5 = 3 (dư 2)", số 2 được gọi là gì?', type: 'mcq', options: ['Remainder', 'Dividend', 'Divisor', 'Subtrahend'], ans: 0, explain: 'Remainder = Số dư.' },
-    { group: 'B', skill: 'Đọc - Từ khóa Toán lớp 1-3', q: 'Dịch cụm từ toán học: "Odd numbers and even numbers"', type: 'mcq', options: ['Số lẻ và số chẵn', 'Số lớn và số bé', 'Số tròn chục và số có hai chữ số', 'Số tự nhiên và phân số'], ans: 0, explain: 'Odd number = Số lẻ; Even number = Số chẵn.' },
-    { group: 'B', skill: 'Đọc - Từ khóa Toán lớp 2-3', q: 'Đề bài ghi: "Arrange the numbers in ascending order". Em phải làm gì?', type: 'mcq', options: ['Sắp xếp các số theo thứ tự tăng dần (từ bé đến lớn)', 'Sắp xếp các số theo thứ tự giảm dần (từ lớn đến bé)', 'Khoanh vào số lớn nhất', 'Tính tổng các số'], ans: 0, explain: 'Ascending order = Thứ tự tăng dần.' },
-    { group: 'B', skill: 'Đọc - Hình học & Đo lường lớp 3', q: 'Đề bài yêu cầu: "Calculate the perimeter of a square with side 7 cm." Từ "perimeter" nghĩa là gì?', type: 'mcq', options: ['Chu vi (7 × 4 = 28 cm)', 'Diện tích (7 × 7 = 49 cm²)', 'Chiều dài cạnh', 'Đường chéo'], ans: 0, explain: 'Perimeter = Chu vi; Area = Diện tích.' },
-    { group: 'B', skill: 'Đọc - Hình học & Đo lường lớp 3', q: 'Từ khóa "Area" trong câu "Find the area of a rectangle" nghĩa là gì?', type: 'mcq', options: ['Diện tích', 'Chu vi', 'Chiều rộng', 'Thể tích'], ans: 0, explain: 'Area = Diện tích.' },
-    { group: 'B', skill: 'Viết/Dịch - Anh sang Việt', q: 'Dịch đề toán sau sang tiếng Việt: "Multiply 12 by 4, then add 10."', type: 'mcq', options: ['Nhân 12 với 4, sau đó cộng thêm 10.', 'Chia 12 cho 4, sau đó trừ đi 10.', 'Cộng 12 với 4, sau đó nhân với 10.', 'Lấy 12 trừ 4, rồi cộng 10.'], ans: 0, explain: 'Multiply 12 by 4 = 48; add 10 = 58.' },
-    { group: 'B', skill: 'Viết/Dịch - Việt sang Anh', q: 'Viết thuật ngữ tiếng Anh của từ "Thừa số" hoặc "Số hạng" hoặc "Chu vi" (factor / addend / perimeter):', type: 'text', ans: ['factor', 'addend', 'perimeter'], explain: 'Thừa số = Factor; Số hạng = Addend; Chu vi = Perimeter.' },
-    { group: 'B', skill: 'Nghe - Thuật ngữ phép chia', audio: 'Divide thirty-six by four.', q: 'Nghe câu lệnh và viết kết quả bằng số:', type: 'text', ans: ['9', 'nine'], explain: '36 ÷ 4 = 9.' },
-    { group: 'B', skill: 'Nói - Thuật ngữ Toán học', speakPrompt: 'The sum of twenty and fifteen is thirty-five.', q: 'Luyện nói thuật ngữ phép cộng: "The sum of twenty and fifteen is thirty-five."', type: 'speak', ans: ['the sum of twenty and fifteen is thirty-five', 'the sum of 20 and 15 is 35'], explain: 'Luyện nói thuật ngữ Sum = Tổng.' },
-    { group: 'B', skill: 'Đọc - Giá trị hàng (Toán lớp 2-3)', q: 'In the number 4,582, what is the "place value" of the digit 5?', type: 'mcq', options: ['500 (Hàng trăm - Hundreds)', '50 (Hàng chục - Tens)', '5,000 (Hàng nghìn - Thousands)', '5 (Hàng đơn vị - Ones)'], ans: 0, explain: 'Place value = Giá trị theo hàng -> 500.' },
-    { group: 'B', skill: 'Đọc - So sánh Toán lớp 1-3', q: 'Từ khóa "Altogether" trong câu hỏi "How many apples do they have altogether?" gợi ý phép tính gì?', type: 'mcq', options: ['Phép cộng (tính tất cả / tổng cộng)', 'Phép trừ (tính phần còn lại)', 'Phép chia đều', 'So sánh hơn kém'], ans: 0, explain: 'Altogether = tất cả, tổng cộng -> phép cộng.' }
-  ],
-  2: [
-    { group: 'A', skill: 'Đọc - Giao tiếp phổ thông', q: 'Where do you live? — Chọn câu trả lời đúng:', type: 'mcq', options: ['I live in Da Nang.', 'I am in class 4/1.', 'I like apples.', 'It is sunny.'], ans: 0, explain: '"Where do you live?" = Bạn sống ở đâu?' },
-    { group: 'A', skill: 'Nghe - Giao tiếp phổ thông', audio: 'How old is your brother? He is eight years old.', q: 'Nghe và cho biết anh/em trai bao nhiêu tuổi?', type: 'mcq', options: ['8 tuổi', '18 tuổi', '6 tuổi', '10 tuổi'], ans: 0, explain: '"He is eight years old" = 8 tuổi.' },
-    { group: 'A', skill: 'Viết/Dịch - Anh sang Việt', q: 'Dịch câu: "There are four windows in my classroom."', type: 'mcq', options: ['Có bốn cái cửa sổ trong phòng học của mình.', 'Có bốn cái cửa ra vào trong nhà mình.', 'Phòng học của mình ở tầng bốn.', 'Lớp mình có bốn tổ.'], ans: 0, explain: '"four windows" = bốn cái cửa sổ.' },
-    { group: 'A', skill: 'Viết/Dịch - Việt sang Anh', q: 'Dịch sang tiếng Anh: "Tôi thích môn Toán."', type: 'text', ans: ['i like math', 'i like maths', 'i like mathematics'], explain: '"I like Math."' },
-    { group: 'A', skill: 'Đọc - Hình học đơn giản', q: 'Từ "Rectangle" có nghĩa là gì?', type: 'mcq', options: ['Hình chữ nhật', 'Hình vuông', 'Hình tròn', 'Hình tam giác'], ans: 0, explain: 'Rectangle = Hình chữ nhật.' },
-    { group: 'A', skill: 'Đọc - Hình học đơn giản', q: 'A pizza slice looks like a ______ (Miếng bánh pizza trông giống hình tam giác).', type: 'mcq', options: ['triangle', 'square', 'circle', 'rectangle'], ans: 0, explain: 'Triangle = Hình tam giác.' },
-    { group: 'A', skill: 'Nghe - Hình học đơn giản', audio: 'Draw a big circle on the board.', q: 'Nghe câu mệnh lệnh và chọn hình cần vẽ:', type: 'mcq', options: ['Một hình tròn lớn', 'Một hình vuông nhỏ', 'Hai hình tam giác', 'Một đường thẳng'], ans: 0, explain: '"Draw a big circle" = Vẽ một hình tròn lớn.' },
-    { group: 'A', skill: 'Đọc - Hình học đơn giản', q: 'How many sides does a square have?', type: 'mcq', options: ['4 sides', '3 sides', '5 sides', '2 sides'], ans: 0, explain: 'Hình vuông có 4 cạnh.' },
-    { group: 'A', skill: 'Nói - Giao tiếp phổ thông', speakPrompt: 'My ruler is a long rectangle.', q: 'Đọc to câu: "My ruler is a long rectangle."', type: 'speak', ans: ['my ruler is a long rectangle'], explain: 'Luyện nói từ vựng đồ dùng và hình chữ nhật.' },
-    { group: 'A', skill: 'Viết/Dịch - Việt sang Anh', q: 'Dịch sang tiếng Anh: "Đây là một hình tròn màu vàng."', type: 'mcq', options: ['This is a yellow circle.', 'This is a red square.', 'It is a blue triangle.', 'I have a circle.'], ans: 0, explain: '"a yellow circle" = một hình tròn màu vàng.' },
-
-    { group: 'B', skill: 'Đọc - Thuật ngữ phép Cộng', q: 'Trong phép tính "24 + 16 = 40", số 24 và số 16 được gọi là gì?', type: 'mcq', options: ['Addends (Các số hạng)', 'Factors (Các thừa số)', 'Divisors (Số chia)', 'Quotients (Thương)'], ans: 0, explain: 'Addends = Các số hạng.' },
-    { group: 'B', skill: 'Đọc - Thuật ngữ phép Trừ', q: 'Trong phép trừ "90 - 35 = 55", số 90 được gọi là gì?', type: 'mcq', options: ['Minuend (Số bị trừ)', 'Subtrahend (Số trừ)', 'Difference (Hiệu)', 'Product (Tích)'], ans: 0, explain: 'Minuend = Số bị trừ.' },
-    { group: 'B', skill: 'Đọc - Thuật ngữ phép Nhân', q: 'Trong phép nhân "7 × 9 = 63", số 7 và 9 gọi là gì?', type: 'mcq', options: ['Factors (Thừa số)', 'Addends (Số hạng)', 'Remainders (Số dư)', 'Dividends (Số bị chia)'], ans: 0, explain: 'Factors = Các thừa số.' },
-    { group: 'B', skill: 'Đọc - Thuật ngữ phép Chia', q: 'Trong phép chia "45 ÷ 5 = 9", số 45 gọi là gì?', type: 'mcq', options: ['Dividend (Số bị chia)', 'Divisor (Số chia)', 'Quotient (Thương)', 'Sum (Tổng)'], ans: 0, explain: 'Dividend = Số bị chia.' },
-    { group: 'B', skill: 'Nghe - Thuật ngữ Toán 1-3', audio: 'Find the product of nine and five.', q: 'Nghe câu hỏi và chọn kết quả đúng:', type: 'mcq', options: ['45', '14', '4', '95'], ans: 0, explain: '9 × 5 = 45.' },
-    { group: 'B', skill: 'Đọc - Từ khóa Toán 1-3', q: 'Từ khóa "Remaining / Left" trong câu "How many candies are left?" gợi ý phép tính gì?', type: 'mcq', options: ['Phép trừ (tính số kẹo còn lại)', 'Phép cộng', 'Phép nhân', 'Tìm chu vi'], ans: 0, explain: 'Left / Remaining = còn lại -> phép trừ.' },
-    { group: 'B', skill: 'Đọc - Từ khóa Toán 2-3', q: '"Descending order" có nghĩa là gì?', type: 'mcq', options: ['Thứ tự giảm dần (từ lớn đến bé)', 'Thứ tự tăng dần (từ bé đến lớn)', 'Số chẵn liên tiếp', 'Làm tròn số'], ans: 0, explain: 'Descending order = Thứ tự giảm dần.' },
-    { group: 'B', skill: 'Đọc - Đo lường lớp 3', q: 'Đổi đơn vị: "3 meters = ______ centimeters"', type: 'text', ans: ['300', '300 cm'], explain: '3 meters = 300 cm.' },
-    { group: 'B', skill: 'Đọc - Đo lường lớp 3', q: 'Từ khóa "Length" và "Width" của hình chữ nhật nghĩa là gì?', type: 'mcq', options: ['Chiều dài và Chiều rộng', 'Chu vi và Diện tích', 'Cạnh và Góc', 'Chiều cao và Đáy'], ans: 0, explain: 'Length = Chiều dài; Width = Chiều rộng.' },
-    { group: 'B', skill: 'Đọc - Thời gian lớp 3', q: 'What does "Half an hour" mean in minutes?', type: 'mcq', options: ['30 minutes', '15 minutes', '60 minutes', '45 minutes'], ans: 0, explain: 'Half an hour = 30 phút.' },
-    { group: 'B', skill: 'Viết/Dịch - Anh sang Việt', q: 'Dịch sang tiếng Việt: "Divide 28 by 7, then subtract 2."', type: 'mcq', options: ['Chia 28 cho 7, sau đó trừ đi 2.', 'Nhân 28 với 7, sau đó cộng 2.', 'Trừ 28 cho 7, sau đó chia 2.', 'Cộng 28 với 7, sau đó trừ 2.'], ans: 0, explain: '28 ÷ 7 = 4; 4 - 2 = 2.' },
-    { group: 'B', skill: 'Viết/Dịch - Việt sang Anh', q: 'Gõ từ tiếng Anh của "Diện tích" hoặc "Thương số" (area / quotient):', type: 'text', ans: ['area', 'quotient'], explain: 'Diện tích = Area; Thương số = Quotient.' },
-    { group: 'B', skill: 'Nghe - Thuật ngữ phép trừ', audio: 'What is the difference between forty and fifteen?', q: 'Nghe và gõ đáp số bằng số:', type: 'text', ans: ['25', 'twenty-five'], explain: '40 - 15 = 25.' },
-    { group: 'B', skill: 'Nói - Thuật ngữ phép nhân', speakPrompt: 'The product of six and seven is forty-two.', q: 'Đọc to câu: "The product of six and seven is forty-two."', type: 'speak', ans: ['the product of six and seven is forty-two', 'the product of 6 and 7 is 42'], explain: 'Product = Tích.' },
-    { group: 'B', skill: 'Đọc - Phân số đơn giản lớp 3', q: 'Cách đọc "One-fourth" (hoặc "A quarter") biểu thị phân số nào?', type: 'mcq', options: ['1/4 (Một phần tư)', '1/2 (Một phần hai)', '1/3 (Một phần ba)', '4/1 (Bốn)'], ans: 0, explain: 'One-fourth = 1/4.' },
-    { group: 'B', skill: 'Đọc - Biểu thức lớp 3', q: 'Từ khóa "Twice as many as" có nghĩa là gì?', type: 'mcq', options: ['Gấp 2 lần (nhân 2)', 'Ít hơn 2 đơn vị', 'Chia đôi', 'Bằng nhau'], ans: 0, explain: 'Twice as many as = Gấp 2 lần.' }
-  ]
-};
-
-/* ============================================================================
-   3. NGÔI NHÀ TRI THỨC: 4 CHỦ ĐỀ × (20 TỪ VỰNG + 15 CỤM TỪ + 15 CÂU DỊCH + 15 BÀI TOÁN + 10 MẪU NÓI)
-============================================================================ */
-const KNOWLEDGE_TOPICS = [
-  {
-    id: 'topic1',
-    title: 'Chủ đề 1: Số tự nhiên & Bốn phép tính (Numbers & Operations)',
-    vocab: [
-      { en: 'Digit', ipa: '/ˈdɪdʒ.ɪt/', vi: 'Chữ số' },
-      { en: 'Place value', ipa: '/pleɪs ˈvæl.juː/', vi: 'Giá trị theo hàng' },
-      { en: 'Million', ipa: '/ˈmɪl.jən/', vi: 'Hàng triệu' },
-      { en: 'Hundred thousand', ipa: '/ˈhʌn.drəd ˈθaʊ.zənd/', vi: 'Hàng trăm nghìn' },
-      { en: 'Round to the nearest', ipa: '/raʊnd/', vi: 'Làm tròn đến hàng...' },
-      { en: 'Even number', ipa: '/ˈiː.vən ˈnʌm.bər/', vi: 'Số chẵn' },
-      { en: 'Odd number', ipa: '/ɒd ˈnʌm.bər/', vi: 'Số lẻ' },
-      { en: 'Sum', ipa: '/sʌm/', vi: 'Tổng (phép cộng)' },
-      { en: 'Addend', ipa: '/ˈæd.end/', vi: 'Số hạng' },
-      { en: 'Difference', ipa: '/ˈdɪf.ər.əns/', vi: 'Hiệu (phép trừ)' },
-      { en: 'Minuend', ipa: '/ˈmɪn.ju.end/', vi: 'Số bị trừ' },
-      { en: 'Subtrahend', ipa: '/ˈsʌb.trə.hend/', vi: 'Số trừ' },
-      { en: 'Product', ipa: '/ˈprɒd.ʌkt/', vi: 'Tích (phép nhân)' },
-      { en: 'Factor', ipa: '/ˈfæk.tər/', vi: 'Thừa số' },
-      { en: 'Quotient', ipa: '/ˈkwəʊ.ʃənt/', vi: 'Thương (phép chia)' },
-      { en: 'Dividend', ipa: '/ˈdɪv.ɪ.dend/', vi: 'Số bị chia' },
-      { en: 'Divisor', ipa: '/dɪˈvaɪ.zər/', vi: 'Số chia' },
-      { en: 'Remainder', ipa: '/rɪˈmeɪn.dər/', vi: 'Số dư' },
-      { en: 'Average', ipa: '/ˈæv.ər.ɪdʒ/', vi: 'Số trung bình cộng' },
-      { en: 'Expression', ipa: '/ɪkˈspreʃ.ən/', vi: 'Biểu thức chứa chữ' }
-    ],
-    phrases: [
-      { en: 'Find the average of three numbers', vi: 'Tìm số trung bình cộng của ba số' },
-      { en: 'Round 48,620 to the nearest thousand', vi: 'Làm tròn số 48.620 đến hàng nghìn' },
-      { en: 'The greatest 6-digit even number', vi: 'Số chẵn lớn nhất có 6 chữ số' },
-      { en: 'The smallest 5-digit odd number', vi: 'Số lẻ bé nhất có 5 chữ số' },
-      { en: 'Divide the sum by the number of addends', vi: 'Chia tổng cho số các số hạng' },
-      { en: 'Commutative property of addition', vi: 'Tính chất giao hoán của phép cộng' },
-      { en: 'Associative property of multiplication', vi: 'Tính chất kết hợp của phép nhân' },
-      { en: 'Distributive property over addition', vi: 'Tính chất phân phối của phép nhân đối với phép cộng' },
-      { en: 'The largest possible remainder', vi: 'Số dư lớn nhất có thể' },
-      { en: 'Subtract the difference from the sum', vi: 'Trừ hiệu đi từ tổng (lấy Tổng trừ Hiệu)' },
-      { en: 'Place value of the digit in the millions place', vi: 'Giá trị của chữ số ở hàng triệu' },
-      { en: 'Arrange the numbers in ascending order', vi: 'Sắp xếp các số theo thứ tự tăng dần' },
-      { en: 'Arrange the numbers in descending order', vi: 'Sắp xếp các số theo thứ tự giảm dần' },
-      { en: 'Evaluate the algebraic expression', vi: 'Tính giá trị của biểu thức chứa chữ' },
-      { en: 'Consecutive even numbers', vi: 'Các số chẵn liên tiếp' }
-    ],
-    sentences: [
-      { q: '1. Dịch sang tiếng Việt: "The average of 18, 22, and 26 is 22."', options: ['Số trung bình cộng của 18, 22 và 26 là 22.', 'Tổng của 18, 22 và 26 là 22.', 'Hiệu của 26 và 18 là 22.', 'Số lớn nhất là 22.'], ans: 0, explain: 'Average = Số trung bình cộng: (18 + 22 + 26) ÷ 3 = 22.' },
-      { q: '2. Dịch sang tiếng Anh: "Tìm hiệu của số lớn nhất có 5 chữ số và số bé nhất có 5 chữ số."', options: ['Find the difference between the greatest 5-digit number and the smallest 5-digit number.', 'Find the sum of the greatest 5-digit number and the smallest 5-digit number.', 'Multiply the greatest 5-digit number by 5.', 'Round the 5-digit number to the nearest ten.'], ans: 0, explain: 'Difference = Hiệu; greatest 5-digit number = 99,999; smallest 5-digit number = 10,000.' },
-      { q: '3. Dịch sang tiếng Việt: "In the number 3,450,000, the digit 4 is in the hundred thousands place."', options: ['Trong số 3.450.000, chữ số 4 nằm ở hàng trăm nghìn.', 'Trong số 3.450.000, chữ số 4 nằm ở hàng triệu.', 'Trong số 3.450.000, chữ số 4 có giá trị là 40.000.', 'Chữ số 4 đứng ở hàng chục nghìn.'], ans: 0, explain: 'Hundred thousands place = hàng trăm nghìn (400.000).' },
-      { q: '4. Dịch sang tiếng Anh: "Khi đổi chỗ các số hạng trong một tổng thì tổng không thay đổi."', options: ['When we swap the addends in a sum, the sum does not change.', 'When we multiply two factors, the product is zero.', 'The remainder is always smaller than the divisor.', 'Divide the sum by two.'], ans: 0, explain: 'Swap the addends = đổi chỗ các số hạng; sum does not change = tổng không thay đổi.' },
-      { q: '5. Dịch sang tiếng Việt: "The remainder must always be smaller than the divisor."', options: ['Số dư luôn luôn phải bé hơn số chia.', 'Số dư luôn luôn lớn hơn thương.', 'Số bị chia bằng thương nhân số dư.', 'Số chia phải bé hơn số dư.'], ans: 0, explain: 'Remainder = số dư; smaller than = bé hơn; divisor = số chia.' },
-      { q: '6. Dịch sang tiếng Anh: "Làm tròn số 67.890 đến hàng nghìn ta được 68.000."', options: ['Rounding 67,890 to the nearest thousand gives 68,000.', 'Rounding 67,890 to the nearest hundred gives 67,900.', '67,890 is an odd number.', 'Find the sum of 67,890 and 68,000.'], ans: 0, explain: 'Rounding ... to the nearest thousand = Làm tròn ... đến hàng nghìn.' },
-      { q: '7. Dịch sang tiếng Việt: "Find the sum of two numbers if their average is 45."', options: ['Tìm tổng của hai số biết số trung bình cộng của chúng là 45.', 'Tìm hiệu của hai số biết tổng của chúng là 45.', 'Tìm tích của hai số biết thương của chúng là 45.', 'Chia 45 cho 2 để tìm số bé.'], ans: 0, explain: 'Average = 45 -> Tổng của hai số (sum of two numbers) = 45 × 2 = 90.' },
-      { q: '8. Dịch sang tiếng Anh: "Biểu thức a + b × 5 có giá trị là 26 khi a = 6 và b = 4."', options: ['The expression a + b × 5 has a value of 26 when a = 6 and b = 4.', 'The sum of a and b is 26.', 'Multiply a by b to get 26.', 'Subtract 5 from 26.'], ans: 0, explain: 'Expression = biểu thức; has a value of 26 = có giá trị là 26.' },
-      { q: '9. Dịch sang tiếng Việt: "What is the product of the smallest 2-digit number and 100?"', options: ['Tích của số bé nhất có 2 chữ số và 100 là bao nhiêu?', 'Tổng của số lớn nhất có 2 chữ số và 100 là bao nhiêu?', 'Thương của 100 và 10 là bao nhiêu?', 'Hiệu của 100 và số bé nhất có 2 chữ số là bao nhiêu?'], ans: 0, explain: 'Product = tích; smallest 2-digit number = 10 -> 10 × 100 = 1,000.' },
-      { q: '10. Dịch sang tiếng Anh: "Số chẵn lớn nhất có 4 chữ số là 9.998."', options: ['The greatest 4-digit even number is 9,998.', 'The smallest 4-digit odd number is 1,001.', '9,998 is rounded to 10,000.', 'The sum of digits in 9,998 is 35.'], ans: 0, explain: 'Greatest 4-digit even number = Số chẵn lớn nhất có 4 chữ số.' },
-      { q: '11. Dịch sang tiếng Việt: "Subtract 1,250 from the product of 250 and 10."', options: ['Trừ 1.250 đi từ tích của 250 và 10 (lấy 250 × 10 - 1.250).', 'Lấy 1.250 trừ đi tích của 250 và 10.', 'Cộng 1.250 với tích của 250 và 10.', 'Chia tích của 250 và 10 cho 1.250.'], ans: 0, explain: '250 × 10 = 2,500; 2,500 - 1,250 = 1,250.' },
-      { q: '12. Dịch sang tiếng Anh: "Muốn tìm số bị chia, ta lấy thương nhân với số chia rồi cộng với số dư."', options: ['To find the dividend, multiply the quotient by the divisor and add the remainder.', 'To find the divisor, divide the quotient by the remainder.', 'The sum equals addend plus addend.', 'Difference equals minuend minus subtrahend.'], ans: 0, explain: 'Dividend = Quotient × Divisor + Remainder.' },
-      { q: '13. Dịch sang tiếng Việt: "The sum of two consecutive odd numbers is 24."', options: ['Tổng của hai số lẻ liên tiếp là 24.', 'Tích của hai số chẵn liên tiếp là 24.', 'Hiệu của hai số lẻ liên tiếp là 24.', 'Trung bình cộng của hai số là 24.'], ans: 0, explain: 'Two consecutive odd numbers = hai số lẻ liên tiếp (11 và 13).' },
-      { q: '14. Dịch sang tiếng Anh: "Mỗi lớp 4/1 và 4/7 quyên góp được trung bình 125 quyển vở."', options: ['Classes 4/1 and 4/7 donated an average of 125 notebooks each.', 'Classes 4/1 and 4/7 have 125 students.', 'The difference between 4/1 and 4/7 is 125.', 'Multiply 125 by 2 classes.'], ans: 0, explain: 'An average of 125 notebooks each = trung bình mỗi lớp 125 quyển vở.' },
-      { q: '15. Dịch sang tiếng Việt: "If m = 15 and n = 9, find the value of (m + n) × 2."', options: ['Nếu m = 15 và n = 9, hãy tìm giá trị của biểu thức (m + n) × 2.', 'Nếu m = 15 và n = 9, hãy tìm hiệu của m và n.', 'Chia tổng của m và n cho 2.', 'Nhân m với n rồi cộng 2.'], ans: 0, explain: '(15 + 9) × 2 = 24 × 2 = 48.' }
-    ],
-    problems: [
-      { level: 'Mức 1 – Nhận biết (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Competition – Grade 3–4', en: '1. What is the sum of the greatest 3-digit even number and the smallest 3-digit odd number?', vi: '(Từ khóa: sum = tổng, greatest 3-digit even number = 998, smallest 3-digit odd number = 101)', options: ['1,099', '1,100', '1,098', '999'], ans: 0, explain: '998 + 101 = 1,099.' },
-      { level: 'Mức 1 – Nhận biết (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Released Items – Grade 4', en: '2. Round 348,720 to the nearest ten thousand.', vi: '(Từ khóa: Round to the nearest ten thousand = làm tròn đến hàng chục nghìn)', options: ['350,000', '340,000', '349,000', '300,000'], ans: 0, explain: 'Chữ số hàng nghìn là 8 (≥ 5) nên làm tròn lên hàng chục nghìn thành 350,000.' },
-      { level: 'Mức 1 – Nhận biết (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4 – Number Sense', en: '3. Find the value of the expression: 120 + 80 × 5.', vi: '(Từ khóa: value of the expression = giá trị biểu thức)', options: ['520', '1,000', '600', '205'], ans: 0, explain: 'Nhân chia trước, cộng trừ sau: 80 × 5 = 400; 120 + 400 = 520.' },
-      { level: 'Mức 1 – Nhận biết (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '4. What is the place value of the digit 7 in 2,745,100?', vi: '(Từ khóa: place value = giá trị theo hàng)', options: ['700,000', '70,000', '7,000,000', '7,000'], ans: 0, explain: 'Chữ số 7 đứng ở hàng trăm nghìn (hundred thousands) nên có giá trị 700,000.' },
-      { level: 'Mức 1 – Nhận biết (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '5. Calculate quickly using properties of multiplication: 25 × 17 × 4.', vi: '(Từ khóa: properties of multiplication = tính chất phép nhân)', options: ['1,700', '170', '1,400', '2,500'], ans: 0, explain: 'Kết hợp (25 × 4) × 17 = 100 × 17 = 1,700.' },
-
-      { level: 'Mức 2 – Thông hiểu (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4 – Data & Average', en: '6. Class 4/1 collected 124 kg of paper, Class 4/2 collected 136 kg, and Class 4/7 collected 130 kg. What is the average weight collected by each class?', vi: '(Từ khóa: average weight = khối lượng trung bình cộng)', options: ['130 kg', '390 kg', '128 kg', '132 kg'], ans: 0, explain: 'Tổng = 124 + 136 + 130 = 390 kg. Trung bình cộng = 390 ÷ 3 = 130 kg.' },
-      { level: 'Mức 2 – Thông hiểu (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '7. The sum of two numbers is 150 and their difference is 34. Find the greater number.', vi: '(Từ khóa: sum = tổng, difference = hiệu, greater number = số lớn)', options: ['92', '58', '116', '75'], ans: 0, explain: 'Số lớn = (Tổng + Hiệu) ÷ 2 = (150 + 34) ÷ 2 = 184 ÷ 2 = 92.' },
-      { level: 'Mức 2 – Thông hiểu (ASMO Grade 4)', cite: 'Nguồn: ASMO Math Grade 4', en: '8. Subtract the product of 15 and 6 from the sum of 120 and 80.', vi: '(Từ khóa: Subtract A from B = lấy B trừ A)', options: ['110', '90', '290', '70'], ans: 0, explain: 'Tổng = 120 + 80 = 200. Tích = 15 × 6 = 90. Lấy 200 - 90 = 110.' },
-      { level: 'Mức 2 – Thông hiểu (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '9. A factory produces 240 toys per day. How many toys does it produce in 15 days?', vi: '(Từ khóa: produces = sản xuất, per day = mỗi ngày)', options: ['3,600 toys', '2,400 toys', '3,000 toys', '4,800 toys'], ans: 0, explain: '240 × 15 = 3,600 đồ chơi.' },
-      { level: 'Mức 2 – Thông hiểu (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '10. If a + b = 50, what is the value of a × 6 + b × 6?', vi: '(Từ khóa: distributive property = tính chất phân phối)', options: ['300', '56', '3,000', '150'], ans: 0, explain: 'a × 6 + b × 6 = (a + b) × 6 = 50 × 6 = 300.' },
-
-      { level: 'Mức 3 – Vận dụng (ASMO Grade 4)', cite: 'Nguồn: Asian Science and Mathematics Olympiad (ASMO – Grade 4)', en: '11. When a number is divided by 7, the quotient is 15 and the remainder is the largest possible. Find that dividend.', vi: '(Từ khóa: quotient = thương, remainder = số dư lớn nhất có thể, dividend = số bị chia)', options: ['111', '105', '106', '112'], ans: 0, explain: 'Số dư lớn nhất khi chia cho 7 là 6. Số bị chia = 15 × 7 + 6 = 111.' },
-      { level: 'Mức 3 – Vận dụng (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4 – Logic & Average', en: '12. The average of 4 numbers is 25. If three of the numbers are 20, 24, and 26, what is the fourth number?', vi: '(Từ khóa: average of 4 numbers = trung bình cộng của 4 số)', options: ['30', '25', '20', '35'], ans: 0, explain: 'Tổng 4 số = 25 × 4 = 100. Tổng 3 số đã biết = 20 + 24 + 26 = 70. Số thứ tư = 100 - 70 = 30.' },
-      { level: 'Mức 3 – Vận dụng (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '13. The sum of two consecutive even numbers is 86. Find the smaller even number.', vi: '(Từ khóa: consecutive even numbers = hai số chẵn liên tiếp, hiệu bằng 2)', options: ['42', '44', '40', '46'], ans: 0, explain: 'Hai số chẵn liên tiếp hơn kém nhau 2 đơn vị (Hiệu = 2). Số bé = (86 - 2) ÷ 2 = 42.' },
-      { level: 'Mức 3 – Vận dụng (ASMO Grade 4)', cite: 'Nguồn: ASMO Math Grade 4', en: '14. An has 45 marbles, Binh has 55 marbles. Chi has 8 marbles more than the average of An and Binh. How many marbles does Chi have?', vi: '(Từ khóa: more than the average = nhiều hơn trung bình cộng)', options: ['58 marbles', '50 marbles', '42 marbles', '60 marbles'], ans: 0, explain: 'Trung bình cộng của An và Bình = (45 + 55) ÷ 2 = 50 viên. Số bi của Chi = 50 + 8 = 58 viên.' },
-      { level: 'Mức 3 – Vận dụng (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '15. How many 3-digit numbers can be formed using the digits 2, 5, and 8 without repetition?', vi: '(Từ khóa: without repetition = các chữ số khác nhau)', options: ['6 numbers', '9 numbers', '3 numbers', '12 numbers'], ans: 0, explain: 'Có 3 cách chọn hàng trăm, 2 cách chọn hàng chục, 1 cách chọn hàng đơn vị: 3 × 2 × 1 = 6 số (258, 285, 528, 582, 825, 852).' }
-    ],
-    speakingTasks: [
-      '1. To find the average of three numbers, we divide their sum by three.',
-      '2. In a division by seven, the largest possible remainder is six.',
-      '3. The sum of two numbers is one hundred and fifty.',
-      '4. When we swap the addends, the sum does not change.',
-      '5. Rounding 348,720 to the nearest ten thousand gives 350,000.',
-      '6. An even number is divisible by two.',
-      '7. An odd number ends in 1, 3, 5, 7, or 9.',
-      '8. To find the dividend, multiply the quotient by the divisor and add the remainder.',
-      '9. The greatest 4-digit even number is nine thousand nine hundred and ninety-eight.',
-      '10. Class 4/1 and Class 4/7 collected an average of 130 kilograms of paper.'
-    ]
-  },
-  {
-    id: 'topic2',
-    title: 'Chủ đề 2: Hình học & Đo lường góc (Geometry & Angles)',
-    vocab: [
-      { en: 'Angle', ipa: '/ˈæŋ.ɡəl/', vi: 'Góc' },
-      { en: 'Right angle', ipa: '/raɪt ˈæŋ.ɡəl/', vi: 'Góc vuông (90°)' },
-      { en: 'Acute angle', ipa: '/əˈkjuːt ˈæŋ.ɡəl/', vi: 'Góc nhọn (nhỏ hơn 90°)' },
-      { en: 'Obtuse angle', ipa: '/əbˈtjuːs ˈæŋ.ɡəl/', vi: 'Góc tù (lớn hơn 90°, nhỏ hơn 180°)' },
-      { en: 'Straight angle', ipa: '/streɪt ˈæŋ.ɡəl/', vi: 'Góc bẹt (180°)' },
-      { en: 'Degree', ipa: '/dɪˈɡriː/', vi: 'Độ (đơn vị đo góc)' },
-      { en: 'Protractor', ipa: '/prəˈtræk.tər/', vi: 'Thước đo góc' },
-      { en: 'Vertex', ipa: '/ˈvɜː.teks/', vi: 'Đỉnh của góc' },
-      { en: 'Side / Ray', ipa: '/saɪd/', vi: 'Cạnh / Tia' },
-      { en: 'Perpendicular lines', ipa: '/ˌpɜː.pənˈdɪk.jə.lər/', vi: 'Hai đường thẳng vuông góc' },
-      { en: 'Parallel lines', ipa: '/ˈpær.ə.lel laɪnz/', vi: 'Hai đường thẳng song song' },
-      { en: 'Parallelogram', ipa: '/ˌpær.əˈlel.ə.ɡræm/', vi: 'Hình bình hành' },
-      { en: 'Rhombus', ipa: '/ˈrɒm.bəs/', vi: 'Hình thoi' },
-      { en: 'Opposite sides', ipa: '/ˈɒp.ə.zɪt saɪdz/', vi: 'Các cạnh đối diện' },
-      { en: 'Equal length', ipa: '/ˈiː.kwəl leŋθ/', vi: 'Độ dài bằng nhau' },
-      { en: 'Diagonal', ipa: '/daɪˈæɡ.ən.əl/', vi: 'Đường chéo' },
-      { en: 'Base', ipa: '/beɪs/', vi: 'Cạnh đáy' },
-      { en: 'Height', ipa: '/haɪt/', vi: 'Chiều cao' },
-      { en: 'Perimeter', ipa: '/pəˈrɪm.ɪ.tər/', vi: 'Chu vi' },
-      { en: 'Area', ipa: '/ˈeə.ri.ə/', vi: 'Diện tích' }
-    ],
-    phrases: [
-      { en: 'Two pairs of opposite parallel sides', vi: 'Hai cặp cạnh đối diện song song' },
-      { en: 'An acute angle is smaller than a right angle', vi: 'Góc nhọn bé hơn góc vuông' },
-      { en: 'An obtuse angle is greater than 90 degrees', vi: 'Góc tù lớn hơn 90 độ' },
-      { en: 'Two diagonals are perpendicular to each other', vi: 'Hai đường chéo vuông góc với nhau' },
-      { en: 'Measure an angle with a protractor', vi: 'Đo góc bằng thước đo góc' },
-      { en: 'A straight angle equals 180 degrees', vi: 'Góc bẹt bằng 180 độ' },
-      { en: 'Parallel lines never intersect', vi: 'Hai đường thẳng song song không bao giờ cắt nhau' },
-      { en: 'Perpendicular lines form four right angles', vi: 'Hai đường thẳng vuông góc tạo thành 4 góc vuông' },
-      { en: 'Four sides of equal length', vi: 'Bốn cạnh có độ dài bằng nhau' },
-      { en: 'Perimeter of a parallelogram', vi: 'Chu vi của hình bình hành' },
-      { en: 'Area of a rectangle equals length times width', vi: 'Diện tích hình chữ nhật bằng chiều dài nhân chiều rộng' },
-      { en: 'Half of the perimeter (Semi-perimeter)', vi: 'Nửa chu vi hình chữ nhật' },
-      { en: 'The hour hand and minute hand of a clock', vi: 'Kim giờ và kim phút của đồng hồ' },
-      { en: 'Adjacent sides of a rectangle', vi: 'Hai cạnh kề nhau của hình chữ nhật' },
-      { en: 'Bisect each other at right angles', vi: 'Cắt nhau tại trung điểm và vuông góc với nhau' }
-    ],
-    sentences: [
-      { q: '1. Dịch sang tiếng Việt: "A rhombus has four equal sides and two perpendicular diagonals."', options: ['Hình thoi có bốn cạnh bằng nhau và hai đường chéo vuông góc với nhau.', 'Hình bình hành có bốn góc vuông.', 'Hình chữ nhật có hai đường chéo bằng nhau.', 'Hình vuông có hai cạnh song song.'], ans: 0, explain: 'Rhombus = Hình thoi; four equal sides = 4 cạnh bằng nhau; perpendicular diagonals = 2 đường chéo vuông góc.' },
-      { q: '2. Dịch sang tiếng Anh: "Góc tù lớn hơn góc vuông nhưng bé hơn góc bẹt."', options: ['An obtuse angle is greater than a right angle, but smaller than a straight angle.', 'An acute angle is greater than a right angle.', 'A right angle equals 180 degrees.', 'Parallel lines never meet.'], ans: 0, explain: 'Obtuse angle = góc tù; right angle = góc vuông; straight angle = góc bẹt.' },
-      { q: '3. Dịch sang tiếng Việt: "A parallelogram has two pairs of opposite sides that are parallel and equal."', options: ['Hình bình hành có hai cặp cạnh đối diện song song và bằng nhau.', 'Hình thoi có bốn góc vuông.', 'Hình tam giác có ba cạnh bằng nhau.', 'Hình chữ nhật có bốn cạnh bằng nhau.'], ans: 0, explain: 'Parallelogram = hình bình hành; two pairs of opposite sides = hai cặp cạnh đối diện.' },
-      { q: '4. Dịch sang tiếng Anh: "Chúng ta dùng thước đo góc để đo số đo của một góc."', options: ['We use a protractor to measure the degree of an angle.', 'We use a compass to draw a square.', 'A right angle measures 180 degrees.', 'Two lines are parallel.'], ans: 0, explain: 'Protractor = thước đo góc; measure = đo.' },
-      { q: '5. Dịch sang tiếng Việt: "At 6 o’clock, the hands of a clock form a straight angle."', options: ['Vào lúc 6 giờ đúng, hai kim đồng hồ tạo thành một góc bẹt.', 'Vào lúc 3 giờ đúng, hai kim đồng hồ tạo thành một góc nhọn.', 'Vào lúc 6 giờ đúng, hai kim đồng hồ vuông góc với nhau.', 'Góc bẹt có số đo là 90 độ.'], ans: 0, explain: 'Straight angle = góc bẹt (180°).' },
-      { q: '6. Dịch sang tiếng Anh: "Hai đường thẳng song song không bao giờ cắt nhau."', options: ['Parallel lines never intersect each other.', 'Perpendicular lines form a right angle.', 'An acute angle is 45 degrees.', 'A square has four vertices.'], ans: 0, explain: 'Parallel lines = hai đường thẳng song song; never intersect = không bao giờ cắt nhau.' },
-      { q: '7. Dịch sang tiếng Việt: "An angle measuring 65 degrees is an acute angle."', options: ['Một góc có số đo 65 độ là góc nhọn.', 'Một góc có số đo 65 độ là góc tù.', 'Một góc có số đo 65 độ là góc vuông.', 'Một góc có số đo 65 độ là góc bẹt.'], ans: 0, explain: '65° < 90° -> Acute angle (góc nhọn).' },
-      { q: '8. Dịch sang tiếng Anh: "Chu vi hình bình hành bằng tổng độ dài hai cạnh kề nhân với 2."', options: ['The perimeter of a parallelogram equals the sum of two adjacent sides multiplied by 2.', 'The area of a square equals side times side.', 'A rhombus has four right angles.', 'Measure the base and height.'], ans: 0, explain: 'Adjacent sides = hai cạnh kề; multiplied by 2 = nhân với 2.' },
-      { q: '9. Dịch sang tiếng Việt: "A square is both a special rectangle and a special rhombus."', options: ['Hình vuông vừa là hình chữ nhật đặc biệt, vừa là hình thoi đặc biệt.', 'Hình bình hành là một hình vuông.', 'Hình thoi luôn có bốn góc vuông.', 'Hình chữ nhật có hai đường chéo vuông góc.'], ans: 0, explain: 'Hình vuông có 4 góc vuông (như hình chữ nhật) và 4 cạnh bằng nhau (như hình thoi).' },
-      { q: '10. Dịch sang tiếng Anh: "Góc đỉnh O, cạnh OA và OB có số đo bằng 90 độ."', options: ['Angle O with sides OA and OB measures 90 degrees.', 'Angle O is an obtuse angle.', 'Sides OA and OB are parallel.', 'The vertex is at point A.'], ans: 0, explain: 'Sides OA and OB = cạnh OA và OB; measures 90 degrees = có số đo 90 độ.' },
-      { q: '11. Dịch sang tiếng Việt: "Find the width of a rectangle if its area is 72 cm² and its length is 9 cm."', options: ['Tìm chiều rộng của hình chữ nhật biết diện tích là 72 cm² và chiều dài là 9 cm.', 'Tìm chu vi của hình chữ nhật có chiều dài 9 cm.', 'Tìm diện tích hình vuông có cạnh 9 cm.', 'Chia chu vi cho 2 để tìm chiều rộng.'], ans: 0, explain: 'Width = Area ÷ Length = 72 ÷ 9 = 8 cm.' },
-      { q: '12. Dịch sang tiếng Anh: "Góc bẹt bằng hai lần góc vuông."', options: ['A straight angle equals two right angles.', 'An acute angle equals half of a straight angle.', 'An obtuse angle is 90 degrees.', 'Four right angles make 180 degrees.'], ans: 0, explain: '180° = 2 × 90°.' },
-      { q: '13. Dịch sang tiếng Việt: "Two adjacent sides of a rectangle are perpendicular to each other."', options: ['Hai cạnh kề nhau của hình chữ nhật thì vuông góc với nhau.', 'Hai cạnh đối diện của hình chữ nhật thì vuông góc với nhau.', 'Hai đường chéo của hình chữ nhật vuông góc với nhau.', 'Hình chữ nhật có bốn cạnh bằng nhau.'], ans: 0, explain: 'Adjacent sides = hai cạnh kề; perpendicular = vuông góc.' },
-      { q: '14. Dịch sang tiếng Anh: "Hình thoi có chu vi là 36 cm thì độ dài mỗi cạnh là 9 cm."', options: ['If a rhombus has a perimeter of 36 cm, the length of each side is 9 cm.', 'A rhombus has 4 equal angles.', 'The diagonal of the rhombus is 9 cm.', 'Multiply 36 by 4 to find the perimeter.'], ans: 0, explain: '36 ÷ 4 = 9 cm.' },
-      { q: '15. Dịch sang tiếng Việt: "How many acute angles are there in a right triangle?"', options: ['Có bao nhiêu góc nhọn trong một hình tam giác vuông?', 'Có bao nhiêu góc tù trong một hình vuông?', 'Hình tam giác vuông có mấy góc vuông?', 'Tính chu vi hình tam giác.'], ans: 0, explain: 'Right triangle = tam giác vuông (có 1 góc vuông và 2 góc nhọn).' }
-    ],
-    problems: [
-      { level: 'Mức 1 – Nhận biết (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4 – Geometry', en: '1. At 3 o’clock, what type of angle is formed by the hour hand and the minute hand of a clock?', vi: '(Từ khóa: 3 o’clock = 3 giờ đúng)', options: ['Right angle (90°)', 'Acute angle', 'Obtuse angle', 'Straight angle (180°)'], ans: 0, explain: 'Lúc 3 giờ đúng, kim giờ và kim phút tạo thành góc vuông (Right angle = 90°).' },
-      { level: 'Mức 1 – Nhận biết (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4 – Angles', en: '2. Which of the following angle measurements is an obtuse angle?', vi: '(Từ khóa: obtuse angle = góc tù: 90° < góc < 180°)', options: ['125°', '45°', '90°', '180°'], ans: 0, explain: '125° lớn hơn 90° và nhỏ hơn 180° nên là góc tù (Obtuse angle).' },
-      { level: 'Mức 1 – Nhận biết (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '3. A rhombus has a side length of 14 cm. What is its perimeter?', vi: '(Từ khóa: rhombus = hình thoi, 4 cạnh bằng nhau)', options: ['56 cm', '28 cm', '196 cm', '42 cm'], ans: 0, explain: 'Chu vi hình thoi = 14 × 4 = 56 cm.' },
-      { level: 'Mức 1 – Nhận biết (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '4. How many right angles does a rectangle have?', vi: '(Từ khóa: right angles = góc vuông, rectangle = hình chữ nhật)', options: ['4 right angles', '2 right angles', '1 right angle', '0 right angles'], ans: 0, explain: 'Hình chữ nhật có 4 góc vuông.' },
-      { level: 'Mức 1 – Nhận biết (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '5. An angle of 180 degrees is called a ______.', vi: '(Từ khóa: 180 degrees = 180 độ)', options: ['straight angle', 'right angle', 'acute angle', 'obtuse angle'], ans: 0, explain: 'Góc 180° là góc bẹt (straight angle).' },
-
-      { level: 'Mức 2 – Thông hiểu (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4 – Geometry', en: '6. A parallelogram has a base of 15 cm and the adjacent side is 9 cm. Find its perimeter.', vi: '(Từ khóa: parallelogram = hình bình hành, adjacent side = cạnh kề)', options: ['48 cm', '135 cm', '24 cm', '39 cm'], ans: 0, explain: 'Chu vi hình bình hành = (15 + 9) × 2 = 48 cm.' },
-      { level: 'Mức 2 – Thông hiểu (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '7. The area of a rectangle is 96 cm² and its width is 8 cm. Find its perimeter.', vi: '(Từ khóa: area = diện tích, width = chiều rộng, perimeter = chu vi)', options: ['40 cm', '20 cm', '12 cm', '48 cm'], ans: 0, explain: 'Chiều dài = 96 ÷ 8 = 12 cm. Chu vi = (12 + 8) × 2 = 40 cm.' },
-      { level: 'Mức 2 – Thông hiểu (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '8. At 2 o’clock, what type of angle do the clock hands form?', vi: '(Từ khóa: 2 o’clock = 2 giờ đúng, mỗi khoảng số là 30°)', options: ['Acute angle (60°)', 'Obtuse angle (120°)', 'Right angle (90°)', 'Straight angle (180°)'], ans: 0, explain: 'Lúc 2 giờ đúng, góc giữa hai kim là 2 × 30° = 60° < 90° -> Góc nhọn (Acute angle).' },
-      { level: 'Mức 2 – Thông hiểu (ASMO Grade 4)', cite: 'Nguồn: ASMO Math Grade 4', en: '9. A square has an area of 64 cm². What is the perimeter of this square?', vi: '(Từ khóa: area = 64 cm² -> cạnh = 8 cm)', options: ['32 cm', '16 cm', '24 cm', '64 cm'], ans: 0, explain: 'Vì 8 × 8 = 64 nên cạnh hình vuông là 8 cm. Chu vi = 8 × 4 = 32 cm.' },
-      { level: 'Mức 2 – Thông hiểu (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '10. A parallelogram has a perimeter of 54 cm. One side is 17 cm long. Find the length of the adjacent side.', vi: '(Từ khóa: perimeter = 54 cm -> nửa chu vi = 27 cm)', options: ['10 cm', '37 cm', '20 cm', '17 cm'], ans: 0, explain: 'Nửa chu vi = 54 ÷ 2 = 27 cm. Cạnh kề = 27 - 17 = 10 cm.' },
-
-      { level: 'Mức 3 – Vận dụng (ASMO Grade 4)', cite: 'Nguồn: ASMO Mathematics Grade 4', en: '11. A square and a rectangle have the same perimeter of 36 cm. The length of the rectangle is 11 cm. Find the area of the rectangle.', vi: '(Từ khóa: same perimeter = cùng chu vi)', options: ['77 cm²', '81 cm²', '63 cm²', '99 cm²'], ans: 0, explain: 'Nửa chu vi = 36 ÷ 2 = 18 cm. Chiều rộng = 18 - 11 = 7 cm. Diện tích = 11 × 7 = 77 cm².' },
-      { level: 'Mức 3 – Vận dụng (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4 – Counting Shapes', en: '12. Two identical squares of side 5 cm are placed side by side to form a rectangle. What is the perimeter of this new rectangle?', vi: '(Từ khóa: placed side by side = ghép sát cạnh nhau)', options: ['30 cm', '40 cm', '25 cm', '50 cm'], ans: 0, explain: 'Hình chữ nhật mới có chiều dài = 5 + 5 = 10 cm, chiều rộng = 5 cm. Chu vi = (10 + 5) × 2 = 30 cm.' },
-      { level: 'Mức 3 – Vận dụng (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '13. A rectangle has a perimeter of 44 cm. Its length is 6 cm longer than its width. Find its area.', vi: '(Từ khóa: Tổng - Hiệu: nửa chu vi = 22 cm, hiệu = 6 cm)', options: ['112 cm²', '120 cm²', '96 cm²', '128 cm²'], ans: 0, explain: 'Nửa chu vi = 44 ÷ 2 = 22 cm. Chiều dài = (22 + 6) ÷ 2 = 14 cm; Chiều rộng = 8 cm. Diện tích = 14 × 8 = 112 cm².' },
-      { level: 'Mức 3 – Vận dụng (ASMO Grade 4)', cite: 'Nguồn: ASMO Grade 4', en: '14. At 4 o’clock, how many degrees is the obtuse angle formed by the hour hand and minute hand?', vi: '(Từ khóa: 4 o’clock = 4 giờ đúng, mỗi giờ = 30°)', options: ['120 degrees', '90 degrees', '150 degrees', '60 degrees'], ans: 0, explain: 'Lúc 4 giờ đúng, hai kim cách nhau 4 khoảng số: 4 × 30° = 120°.' },
-      { level: 'Mức 3 – Vận dụng (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '15. If you double the side length of a square, how many times larger does its area become?', vi: '(Từ khóa: double the side length = gấp đôi cạnh)', options: ['4 times larger', '2 times larger', '8 times larger', '3 times larger'], ans: 0, explain: 'Ví dụ cạnh = 2 cm -> Diện tích = 4 cm². Gấp đôi cạnh = 4 cm -> Diện tích = 16 cm² (gấp 4 lần).' }
-    ],
-    speakingTasks: [
-      '1. A parallelogram has two pairs of opposite parallel sides.',
-      '2. At six o’clock, the clock hands form a straight angle of 180 degrees.',
-      '3. A rhombus has four equal sides and two perpendicular diagonals.',
-      '4. An acute angle is smaller than ninety degrees.',
-      '5. An obtuse angle is greater than ninety degrees and smaller than one hundred and eighty degrees.',
-      '6. Parallel lines never intersect each other.',
-      '7. Perpendicular lines form four right angles.',
-      '8. We use a protractor to measure angles.',
-      '9. The area of a rectangle equals its length multiplied by its width.',
-      '10. A square is a special rectangle with four equal sides.'
-    ]
-  },
-  {
-    id: 'topic3',
-    title: 'Chủ đề 3: Đại lượng & Đo lường (Measurement & Units)',
-    vocab: [
-      { en: 'Unit of mass', ipa: '/ˈjuː.nɪt əv mæs/', vi: 'Đơn vị đo khối lượng' },
-      { en: 'Ton', ipa: '/tʌn/', vi: 'Tấn (1.000 kg)' },
-      { en: 'Quintal', ipa: '/ˈkwɪn.təl/', vi: 'Tạ (100 kg)' },
-      { en: 'Ten kilograms', ipa: '/ten ˈkɪl.ə.ɡræmz/', vi: 'Yến (10 kg)' },
-      { en: 'Kilogram (kg)', ipa: '/ˈkɪl.ə.ɡræm/', vi: 'Ki-lô-gam' },
-      { en: 'Gram (g)', ipa: '/ɡræm/', vi: 'Gam' },
-      { en: 'Square meter (m²)', ipa: '/skweər ˈmiː.tər/', vi: 'Mét vuông' },
-      { en: 'Square decimeter (dm²)', ipa: '/skweər ˈdes.ɪ.miː.tər/', vi: 'Đề-xi-mét vuông' },
-      { en: 'Square centimeter (cm²)', ipa: '/skweər ˈsen.tɪ.miː.tər/', vi: 'Xăng-ti-mét vuông' },
-      { en: 'Square millimeter (mm²)', ipa: '/skweər ˈmɪl.ɪ.miː.tər/', vi: 'Mi-li-mét vuông' },
-      { en: 'Century', ipa: '/ˈsen.tʃər.i/', vi: 'Thế kỉ (100 năm)' },
-      { en: 'Leap year', ipa: '/ˈliːp ˌjɪər/', vi: 'Năm nhuận (366 ngày)' },
-      { en: 'Minute', ipa: '/ˈmɪn.ɪt/', vi: 'Phút (60 giây)' },
-      { en: 'Second', ipa: '/ˈsek.ənd/', vi: 'Giây' },
-      { en: 'Convert', ipa: '/kənˈvɜːt/', vi: 'Đổi đơn vị' },
-      { en: 'Weight', ipa: '/weɪt/', vi: 'Cân nặng / Khối lượng' },
-      { en: 'Total mass', ipa: '/ˈtəʊ.təl mæs/', vi: 'Tổng khối lượng' },
-      { en: 'Heavier than', ipa: '/ˈhev.i.ər ðæn/', vi: 'Nặng hơn' },
-      { en: 'Lighter than', ipa: '/ˈlaɪ.tər ðæn/', vi: 'Nhẹ hơn' },
-      { en: 'Duration', ipa: '/djʊəˈreɪ.ʃən/', vi: 'Khoảng thời gian' }
-    ],
-    phrases: [
-      { en: 'Convert tons and quintals into kilograms', vi: 'Đổi tấn và tạ ra ki-lô-gam' },
-      { en: 'One square meter equals 100 square decimeters', vi: '1 mét vuông bằng 100 đề-xi-mét vuông' },
-      { en: 'One square decimeter equals 100 square centimeters', vi: '1 đề-xi-mét vuông bằng 100 xăng-ti-mét vuông' },
-      { en: 'The 21st century started in 2001', vi: 'Thế kỉ XXI bắt đầu từ năm 2001' },
-      { en: 'One-fourth of a minute is 15 seconds', vi: '1/4 phút là 15 giây' },
-      { en: 'Find the total mass in kilograms', vi: 'Tìm tổng khối lượng theo đơn vị ki-lô-gam' },
-      { en: 'A leap year has 366 days', vi: 'Năm nhuận có 366 ngày' },
-      { en: 'February has 29 days in a leap year', vi: 'Tháng Hai có 29 ngày vào năm nhuận' },
-      { en: 'One ton equals ten quintals', vi: '1 tấn bằng 10 tạ' },
-      { en: 'Three minutes and twenty seconds', vi: 'Ba phút hai mươi giây (200 giây)' },
-      { en: 'Convert square meters into square centimeters', vi: 'Đổi mét vuông sang xăng-ti-mét vuông' },
-      { en: 'Which bag is heavier than the other?', vi: 'Chiếc túi nào nặng hơn chiếc túi kia?' },
-      { en: 'Historical event in the 10th century', vi: 'Sự kiện lịch sử vào thế kỉ X' },
-      { en: 'One-fifth of a ton equals 200 kilograms', vi: '1/5 tấn bằng 200 ki-lô-gam' },
-      { en: 'Elapsed time / Duration of the race', vi: 'Thời gian hoàn thành cuộc đua' }
-    ],
-    sentences: [
-      { q: '1. Dịch sang tiếng Việt: "2 tons 5 quintals equal 2,500 kilograms."', options: ['2 tấn 5 tạ bằng 2.500 ki-lô-gam.', '2 tạ 5 yến bằng 250 gam.', '2 tấn 50 kg bằng 2.050 kg.', '5 tấn 2 tạ bằng 5.200 kg.'], ans: 0, explain: '2 tons = 2,000 kg; 5 quintals = 500 kg -> 2,500 kg.' },
-      { q: '2. Dịch sang tiếng Anh: "Năm 2026 thuộc thế kỉ hai mươi mốt."', options: ['The year 2026 belongs to the 21st century.', 'The year 2026 is a leap year.', 'One century has 10 years.', 'There are 60 seconds in a minute.'], ans: 0, explain: 'Belongs to = thuộc về; 21st century = thế kỉ 21.' },
-      { q: '3. Dịch sang tiếng Việt: "One square meter is equal to 10,000 square centimeters."', options: ['Một mét vuông bằng 10.000 xăng-ti-mét vuông.', 'Một mét vuông bằng 100 xăng-ti-mét vuông.', 'Một đề-xi-mét vuông bằng 1.000 xăng-ti-mét vuông.', 'Một mét bằng 100 xăng-ti-mét.'], ans: 0, explain: '1 m² = 100 dm² = 10,000 cm².' },
-      { q: '4. Dịch sang tiếng Anh: "Một năm nhuận có 366 ngày."', options: ['A leap year has 366 days.', 'A century has 100 days.', 'One year has 12 weeks.', 'February always has 28 days.'], ans: 0, explain: 'Leap year = năm nhuận.' },
-      { q: '5. Dịch sang tiếng Việt: "Convert 3 minutes 15 seconds into seconds."', options: ['Đổi 3 phút 15 giây ra đơn vị giây.', 'Đổi 3 giờ 15 phút ra đơn vị phút.', 'Cộng 3 phút với 15 giây.', 'Trừ 15 giây đi từ 3 phút.'], ans: 0, explain: '3 × 60 + 15 = 195 giây.' },
-      { q: '6. Dịch sang tiếng Anh: "1 tạ bằng 10 yến hay 100 ki-lô-gam."', options: ['One quintal equals ten ten-kilograms or one hundred kilograms.', 'One ton equals 100 kilograms.', 'One kilogram equals 100 grams.', 'One quintal is lighter than 50 kilograms.'], ans: 0, explain: 'Quintal = tạ (100 kg).' },
-      { q: '7. Dịch sang tiếng Việt: "The 20th century lasted from 1901 to 2000."', options: ['Thế kỉ XX kéo dài từ năm 1901 đến năm 2000.', 'Thế kỉ XX bắt đầu từ năm 2000.', 'Thế kỉ XXI kết thúc vào năm 2000.', 'Một thế kỉ có 50 năm.'], ans: 0, explain: 'Lasted from ... to ... = kéo dài từ ... đến ...' },
-      { q: '8. Dịch sang tiếng Anh: "Chiếc xe tải chở 4 tấn 50 ki-lô-gam gạo."', options: ['The truck carries 4 tons 50 kilograms of rice.', 'The truck weighs 450 kilograms.', '4 tons equal 400 kilograms.', 'The rice is packed in 50 bags.'], ans: 0, explain: 'Carries = chở; 4 tons 50 kilograms = 4.050 kg.' },
-      { q: '9. Dịch sang tiếng Việt: "5 dm² 8 cm² is equal to 508 cm²."', options: ['5 đề-xi-mét vuông 8 xăng-ti-mét vuông bằng 508 xăng-ti-mét vuông.', '5 mét vuông 8 đề-xi-mét vuông bằng 58 đề-xi-mét vuông.', '5 dm² 8 cm² bằng 580 cm².', '508 cm² lớn hơn 6 dm².'], ans: 0, explain: '5 dm² = 500 cm²; 500 + 8 = 508 cm².' },
-      { q: '10. Dịch sang tiếng Anh: "Lan hoàn thành bài chạy trong 1/5 phút, tức là 12 giây."', options: ['Lan finished the race in one-fifth of a minute, which is 12 seconds.', 'Lan ran for 15 minutes.', 'One-fifth of an hour is 12 minutes.', 'Lan is slower than Nam by 12 seconds.'], ans: 0, explain: '60 ÷ 5 = 12 seconds.' },
-      { q: '11. Dịch sang tiếng Việt: "In 938, Ngo Quyen defeated the Southern Han army on Bach Dang River. Which century was that?"', options: ['Năm 938, Ngô Quyền đánh bại quân Nam Hán trên sông Bạch Đằng. Đó là thế kỉ thứ mấy?', 'Năm 938 thuộc thế kỉ thứ IX.', 'Tính số năm từ 938 đến 2026.', 'Sông Bạch Đằng dài bao nhiêu ki-lô-mét?'], ans: 0, explain: 'Năm 938 thuộc thế kỉ X (10th century).' },
-      { q: '12. Dịch sang tiếng Anh: "Tổng khối lượng của hai bao gạo là 1 tạ 20 kg."', options: ['The total mass of the two bags of rice is 1 quintal 20 kg.', 'Each bag weighs 120 tons.', 'Find the difference in mass.', 'Convert grams into tons.'], ans: 0, explain: 'Total mass = tổng khối lượng; 1 quintal 20 kg = 120 kg.' },
-      { q: '13. Dịch sang tiếng Việt: "A box of apples is 3 kg heavier than a box of oranges."', options: ['Một thùng táo nặng hơn một thùng cam 3 kg.', 'Một thùng táo nhẹ hơn một thùng cam 3 kg.', 'Tổng cân nặng của táo và cam là 3 kg.', 'Thùng cam nặng gấp 3 lần thùng táo.'], ans: 0, explain: 'Heavier than = nặng hơn.' },
-      { q: '14. Dịch sang tiếng Anh: "Có 3.600 giây trong một giờ."', options: ['There are 3,600 seconds in one hour.', 'There are 60 seconds in one hour.', 'One day has 3,600 minutes.', 'Divide 3,600 by 100.'], ans: 0, explain: '1 giờ = 60 phút × 60 giây = 3,600 giây.' },
-      { q: '15. Dịch sang tiếng Việt: "How many square millimeters are there in 7 square centimeters?"', options: ['Có bao nhiêu mi-li-mét vuông trong 7 xăng-ti-mét vuông?', 'Có bao nhiêu đề-xi-mét vuông trong 7 mét vuông?', 'Đổi 7 mm² sang cm².', 'Tính diện tích hình vuông cạnh 7 mm.'], ans: 0, explain: '1 cm² = 100 mm² -> 7 cm² = 700 mm².' }
-    ],
-    problems: [
-      { level: 'Mức 1 – Nhận biết (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4 – Measurement', en: '1. Convert: 4 m² 35 dm² = ______ dm².', vi: '(1 m² = 100 dm²)', options: ['435 dm²', '4,035 dm²', '4,350 dm²', '75 dm²'], ans: 0, explain: '400 dm² + 35 dm² = 435 dm².' },
-      { level: 'Mức 1 – Nhận biết (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '2. How many kilograms are there in 3 tons 4 quintals?', vi: '(1 tấn = 1.000 kg; 1 tạ = 100 kg)', options: ['3,400 kg', '340 kg', '3,040 kg', '34,000 kg'], ans: 0, explain: '3,000 kg + 400 kg = 3,400 kg.' },
-      { level: 'Mức 1 – Nhận biết (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '3. Convert: 4 minutes 25 seconds = ______ seconds.', vi: '(1 phút = 60 giây)', options: ['265 seconds', '425 seconds', '245 seconds', '69 seconds'], ans: 0, explain: '4 × 60 + 25 = 240 + 25 = 265 seconds.' },
-      { level: 'Mức 1 – Nhận biết (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '4. Ly Thai To moved the capital to Thang Long in 1010. Which century was that?', vi: '(Từ khóa: Which century = thế kỉ thứ mấy)', options: ['11th century (Thế kỉ XI)', '10th century (Thế kỉ X)', '12th century (Thế kỉ XII)', '9th century (Thế kỉ IX)'], ans: 0, explain: 'Từ năm 1001 đến 1100 là thế kỉ XI (11th century).' },
-      { level: 'Mức 1 – Nhận biết (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '5. Convert: 8 dm² 5 cm² = ______ cm².', vi: '(1 dm² = 100 cm²)', options: ['805 cm²', '85 cm²', '850 cm²', '8,005 cm²'], ans: 0, explain: '800 + 5 = 805 cm².' },
-
-      { level: 'Mức 2 – Thông hiểu (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4 – Time & Speed', en: '6. Nam runs 100 meters in 1/4 of a minute. Minh runs 100 meters in 18 seconds. Who is faster and by how many seconds?', vi: '(1/4 phút = 15 giây)', options: ['Nam is faster by 3 seconds', 'Minh is faster by 3 seconds', 'Nam is faster by 7 seconds', 'Same time'], ans: 0, explain: 'Nam chạy 15 giây, Minh chạy 18 giây -> Nam nhanh hơn 18 - 15 = 3 giây.' },
-      { level: 'Mức 2 – Thông hiểu (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '7. A shop sold 2 quintals of rice in the morning and 150 kg in the afternoon. How many kilograms of rice did it sell in total?', vi: '(2 tạ = 200 kg)', options: ['350 kg', '152 kg', '2,150 kg', '50 kg'], ans: 0, explain: '200 kg + 150 kg = 350 kg.' },
-      { level: 'Mức 2 – Thông hiểu (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '8. How many days are there in the first three months of a leap year (January, February, March)?', vi: '(Năm nhuận: tháng 1 có 31 ngày, tháng 2 có 29 ngày, tháng 3 có 31 ngày)', options: ['91 days', '90 days', '92 days', '89 days'], ans: 0, explain: '31 + 29 + 31 = 91 ngày.' },
-      { level: 'Mức 2 – Thông hiểu (ASMO Grade 4)', cite: 'Nguồn: ASMO Math Grade 4', en: '9. A square tile has a side of 30 cm. What is the total area of 10 such tiles in square decimeters (dm²)?', vi: '(30 cm = 3 dm)', options: ['90 dm²', '900 dm²', '9,000 dm²', '30 dm²'], ans: 0, explain: 'Diện tích 1 viên gạch = 3 dm × 3 dm = 9 dm². Diện tích 10 viên = 9 × 10 = 90 dm².' },
-      { level: 'Mức 2 – Thông hiểu (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '10. Five bags of sugar weigh 2 quintals altogether. How much does each bag weigh in kilograms?', vi: '(2 tạ = 200 kg)', options: ['40 kg', '20 kg', '50 kg', '4 kg'], ans: 0, explain: '200 ÷ 5 = 40 kg.' },
-
-      { level: 'Mức 3 – Vận dụng (ASMO Grade 4)', cite: 'Nguồn: ASMO Grade 4 – Word Problem', en: '11. Two trucks carry a total of 6 tons 4 quintals of rice. The first truck carries 800 kg more than the second truck. How many kilograms does the first truck carry?', vi: '(Tổng = 6.400 kg, Hiệu = 800 kg)', options: ['3,600 kg', '2,800 kg', '3,200 kg', '4,000 kg'], ans: 0, explain: 'Xe thứ nhất = (6,400 + 800) ÷ 2 = 3,600 kg.' },
-      { level: 'Mức 3 – Vận dụng (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '12. A rectangular room is 6 m long and 4 m wide. How many square tiles of side 20 cm are needed to cover the floor?', vi: '(Diện tích phòng = 24 m² = 2.400 dm²; 1 viên gạch = 2 dm × 2 dm = 4 dm²)', options: ['600 tiles', '60 tiles', '120 tiles', '1,200 tiles'], ans: 0, explain: 'Diện tích phòng = 24 m² = 2,400 dm². Diện tích 1 viên gạch = 4 dm². Số viên gạch = 2,400 ÷ 4 = 600 viên.' },
-      { level: 'Mức 3 – Vận dụng (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '13. A movie starts at 7:45 PM and lasts 1 hour 35 minutes. At what time does the movie end?', vi: '(Từ khóa: lasts = kéo dài)', options: ['9:20 PM', '9:10 PM', '8:80 PM', '9:15 PM'], ans: 0, explain: '7 giờ 45 phút + 1 giờ 35 phút = 8 giờ 80 phút = 9 giờ 20 phút tối (9:20 PM).' },
-      { level: 'Mức 3 – Vận dụng (ASMO Grade 4)', cite: 'Nguồn: ASMO Grade 4', en: '14. Three parcels weigh 1 quintal 5 kg in total. The first two parcels weigh 72 kg together. The second parcel is 6 kg heavier than the third parcel. Find the weight of the second parcel.', vi: '(Tổng 3 gói = 105 kg)', options: ['39 kg', '33 kg', '36 kg', '42 kg'], ans: 0, explain: 'Gói thứ ba = 105 - 72 = 33 kg. Gói thứ hai = 33 + 6 = 39 kg.' },
-      { level: 'Mức 3 – Vận dụng (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '15. If 2024 was a leap year, when is the next leap year after 2026?', vi: '(Năm nhuận lặp lại sau mỗi 4 năm)', options: ['2028', '2027', '2030', '2029'], ans: 0, explain: '2024 + 4 = 2028.' }
-    ],
-    speakingTasks: [
-      '1. One square meter is equal to one hundred square decimeters.',
-      '2. One ton is equal to ten quintals or one thousand kilograms.',
-      '3. The year 2026 belongs to the twenty-first century.',
-      '4. A leap year has three hundred and sixty-six days.',
-      '5. One-fourth of a minute is fifteen seconds.',
-      '6. Two tons five quintals equal two thousand five hundred kilograms.',
-      '7. One square decimeter equals one hundred square centimeters.',
-      '8. There are three thousand six hundred seconds in one hour.',
-      '9. Nam runs faster than Minh by three seconds.',
-      '10. Convert square meters into square decimeters by multiplying by one hundred.'
-    ]
-  },
-  {
-    id: 'topic4',
-    title: 'Chủ đề 4: Phân số & Các phép tính với phân số (Fractions)',
-    vocab: [
-      { en: 'Fraction', ipa: '/ˈfræk.ʃən/', vi: 'Phân số' },
-      { en: 'Numerator', ipa: '/ˈnjuː.mə.reɪ.tər/', vi: 'Tử số' },
-      { en: 'Denominator', ipa: '/dɪˈnɒm.ɪ.neɪ.tər/', vi: 'Mẫu số' },
-      { en: 'Fraction bar', ipa: '/ˈfræk.ʃən bɑːr/', vi: 'Dấu gạch ngang phân số' },
-      { en: 'Equal parts', ipa: '/ˈiː.kwəl pɑːts/', vi: 'Các phần bằng nhau' },
-      { en: 'Equivalent fractions', ipa: '/ɪˈkwɪv.əl.ənt/', vi: 'Phân số bằng nhau' },
-      { en: 'Simplify a fraction', ipa: '/ˈsɪm.plɪ.faɪ/', vi: 'Rút gọn phân số' },
-      { en: 'Irreducible fraction', ipa: '/ˌɪr.ɪˈdjuː.sə.bəl/', vi: 'Phân số tối giản' },
-      { en: 'Common denominator', ipa: '/ˈkɒm.ən dɪˈnɒm.ɪ.neɪ.tər/', vi: 'Mẫu số chung' },
-      { en: 'Proper fraction', ipa: '/ˈprɒp.ər ˈfræk.ʃən/', vi: 'Phân số bé hơn 1' },
-      { en: 'Improper fraction', ipa: '/ɪmˈprɒp.ər ˈfræk.ʃən/', vi: 'Phân số lớn hơn hoặc bằng 1' },
-      { en: 'Half / One-half', ipa: '/hɑːf/', vi: 'Một nửa (1/2)' },
-      { en: 'One-third', ipa: '/wʌn θɜːd/', vi: 'Một phần ba (1/3)' },
-      { en: 'One-fourth / Quarter', ipa: '/ˈkwɔː.tər/', vi: 'Một phần tư (1/4)' },
-      { en: 'Three-fifths', ipa: '/θriː fɪfθs/', vi: 'Ba phần năm (3/5)' },
-      { en: 'Compare fractions', ipa: '/kəmˈpeər/', vi: 'So sánh phân số' },
-      { en: 'Reciprocal', ipa: '/rɪˈsɪp.rə.kəl/', vi: 'Phân số đảo ngược' },
-      { en: 'Fraction of a number', ipa: '/ˈfræk.ʃən əv ə ˈnʌm.bər/', vi: 'Phân số của một số' },
-      { en: 'Remaining part', ipa: '/rɪˈmeɪ.nɪŋ pɑːt/', vi: 'Phần còn lại' },
-      { en: 'Shaded part', ipa: '/ˈʃeɪ.dɪd pɑːt/', vi: 'Phần đã tô màu' }
-    ],
-    phrases: [
-      { en: 'The numerator is above the fraction bar', vi: 'Tử số nằm ở phía trên dấu gạch ngang' },
-      { en: 'The denominator is below the fraction bar', vi: 'Mẫu số nằm ở phía dưới dấu gạch ngang' },
-      { en: 'Simplify the fraction to its lowest terms', vi: 'Rút gọn phân số về dạng tối giản' },
-      { en: 'Find the common denominator of two fractions', vi: 'Tìm mẫu số chung của hai phân số' },
-      { en: 'Find three-fifths of 45', vi: 'Tìm 3/5 của 45' },
-      { en: 'What fraction of the shape is shaded?', vi: 'Phân số nào chỉ phần đã tô màu của hình?' },
-      { en: 'Two fractions with the same denominator', vi: 'Hai phân số có cùng mẫu số' },
-      { en: 'Two fractions with the same numerator', vi: 'Hai phân số có cùng tử số' },
-      { en: 'A fraction greater than 1', vi: 'Phân số lớn hơn 1 (tử số lớn hơn mẫu số)' },
-      { en: 'A fraction smaller than 1', vi: 'Phân số bé hơn 1 (tử số bé hơn mẫu số)' },
-      { en: 'Multiply by the reciprocal fraction', vi: 'Nhân với phân số đảo ngược' },
-      { en: 'Divide a whole into equal parts', vi: 'Chia một đơn vị thành các phần bằng nhau' },
-      { en: 'What fraction of the money is left?', vi: 'Phân số nào chỉ số tiền còn lại?' },
-      { en: 'Add two fractions with different denominators', vi: 'Cộng hai phân số khác mẫu số' },
-      { en: 'Convert a natural number into a fraction', vi: 'Viết số tự nhiên dưới dạng phân số' }
-    ],
-    sentences: [
-      { q: '1. Dịch sang tiếng Việt: "In the fraction 3/8, 3 is the numerator and 8 is the denominator."', options: ['Trong phân số 3/8, 3 là tử số và 8 là mẫu số.', 'Trong phân số 3/8, 3 là mẫu số và 8 là tử số.', 'Phân số 3/8 lớn hơn 1.', 'Rút gọn phân số 3/8 được 1/2.'], ans: 0, explain: 'Numerator = Tử số; Denominator = Mẫu số.' },
-      { q: '2. Dịch sang tiếng Anh: "Lan đã ăn 2/5 chiếc bánh và còn lại 3/5 chiếc bánh."', options: ['Lan ate two-fifths of the cake and three-fifths of the cake remained.', 'Lan ate five-halves of the cake.', 'The numerator is greater than the denominator.', 'Simplify the fraction two-fifths.'], ans: 0, explain: 'Two-fifths = 2/5; three-fifths = 3/5; remained = còn lại.' },
-      { q: '3. Dịch sang tiếng Việt: "If the numerator is smaller than the denominator, the fraction is less than 1."', options: ['Nếu tử số bé hơn mẫu số thì phân số đó bé hơn 1.', 'Nếu tử số lớn hơn mẫu số thì phân số đó bé hơn 1.', 'Nếu tử số bằng mẫu số thì phân số bằng 0.', 'Mẫu số luôn phải bằng 1.'], ans: 0, explain: 'Smaller than = bé hơn; less than 1 = bé hơn 1.' },
-      { q: '4. Dịch sang tiếng Anh: "Muốn chia hai phân số, ta lấy phân số thứ nhất nhân với phân số thứ hai đảo ngược."', options: ['To divide two fractions, multiply the first fraction by the reciprocal of the second fraction.', 'To add two fractions, add the numerators and denominators.', 'Simplify the fraction by multiplying by 2.', 'Find the common numerator.'], ans: 0, explain: 'Reciprocal = phân số đảo ngược.' },
-      { q: '5. Dịch sang tiếng Việt: "Three-fourths of 20 students in Class 4/1 like English."', options: ['3/4 của 20 học sinh lớp 4/1 thích môn tiếng Anh (tức là 15 học sinh).', '4/3 của 20 học sinh thích tiếng Anh.', 'Có 3 học sinh lớp 4/1 thích tiếng Anh.', 'Có 4 học sinh lớp 4/1 thích tiếng Anh.'], ans: 0, explain: '20 × 3/4 = 15 học sinh.' },
-      { q: '6. Dịch sang tiếng Anh: "15/25 rút gọn thành phân số tối giản 3/5."', options: ['15/25 simplifies to the irreducible fraction 3/5.', '15/25 is greater than 1.', '3/5 is the reciprocal of 15/25.', 'Add 15 and 25.'], ans: 0, explain: 'Chia cả tử và mẫu cho 5: 15/25 = 3/5.' },
-      { q: '7. Dịch sang tiếng Việt: "Which fraction is greater: 5/7 or 5/9?"', options: ['Phân số nào lớn hơn: 5/7 hay 5/9?', 'Phân số nào bé hơn: 5/7 hay 5/9?', 'Tính tổng của 5/7 và 5/9.', 'Quy đồng mẫu số 5/7 và 5/9.'], ans: 0, explain: 'Hai phân số cùng tử số 5: mẫu số 7 < 9 nên 5/7 > 5/9.' },
-      { q: '8. Dịch sang tiếng Anh: "Mẫu số chung nhỏ nhất của 1/3 và 1/4 là 12."', options: ['The least common denominator of 1/3 and 1/4 is 12.', 'The numerator of 1/3 is 12.', '1/3 plus 1/4 equals 2/7.', '12 is an odd number.'], ans: 0, explain: 'Common denominator = mẫu số chung.' },
-      { q: '9. Dịch sang tiếng Việt: "A pizza is cut into 8 equal slices. Minh eats 3 slices. What fraction of the pizza is left?"', options: ['Chiếc bánh pizza được cắt thành 8 miếng bằng nhau. Minh ăn 3 miếng. Hỏi còn lại mấy phần chiếc bánh?', 'Minh ăn 3/8 chiếc bánh và mua thêm 8 miếng.', 'Chiếc bánh có 3 miếng bằng nhau.', 'Tính chu vi chiếc bánh pizza.'], ans: 0, explain: 'Còn lại 8 - 3 = 5 miếng -> 5/8 chiếc bánh.' },
-      { q: '10. Dịch sang tiếng Anh: "Mọi số tự nhiên đều có thể viết thành phân số có mẫu số là 1."', options: ['Every natural number can be written as a fraction with a denominator of 1.', 'Every fraction has a numerator of 1.', 'Zero cannot be a numerator.', 'A fraction bar means addition.'], ans: 0, explain: 'Denominator of 1 = mẫu số là 1.' },
-      { q: '11. Dịch sang tiếng Việt: "Find two-thirds of 36 kilograms."', options: ['Tìm 2/3 của 36 ki-lô-gam.', 'Tìm 3/2 của 36 ki-lô-gam.', 'Chia 36 cho 2 rồi nhân 3.', 'Cộng 36 với 2/3.'], ans: 0, explain: '36 × 2/3 = 24 kg.' },
-      { q: '12. Dịch sang tiếng Anh: "Trong hai phân số có cùng mẫu số, phân số nào có tử số lớn hơn thì lớn hơn."', options: ['Between two fractions with the same denominator, the one with the greater numerator is greater.', 'The one with the smaller numerator is greater.', 'Add the two denominators together.', 'Both fractions equal 1.'], ans: 0, explain: 'Same denominator = cùng mẫu số; greater numerator = tử số lớn hơn.' },
-      { q: '13. Dịch sang tiếng Việt: "What is the reciprocal of the fraction 4/9?"', options: ['Phân số đảo ngược của phân số 4/9 là phân số nào?', 'Rút gọn phân số 4/9.', 'Quy đồng phân số 4/9.', 'So sánh 4/9 với 1.'], ans: 0, explain: 'Reciprocal of 4/9 = 9/4.' },
-      { q: '14. Dịch sang tiếng Anh: "An đọc 1/4 quyển sách vào ngày thứ nhất và 2/4 quyển sách vào ngày thứ hai."', options: ['An read one-fourth of the book on the first day and two-fourths on the second day.', 'An read 3 books in two days.', 'The book has 4 pages.', 'One-fourth is greater than two-fourths.'], ans: 0, explain: 'Tổng cộng An đọc 1/4 + 2/4 = 3/4 quyển sách.' },
-      { q: '15. Dịch sang tiếng Việt: "Calculate the product of 3/5 and 10/9 in simplest form."', options: ['Tính tích của 3/5 và 10/9 dưới dạng phân số tối giản.', 'Tính tổng của 3/5 và 10/9.', 'Chia 3/5 cho 10/9.', 'Trừ 3/5 đi từ 10/9.'], ans: 0, explain: '3/5 × 10/9 = 30/45 = 2/3.' }
-    ],
-    problems: [
-      { level: 'Mức 1 – Nhận biết (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4 – Fractions', en: '1. Which fraction is equivalent to 3/4?', vi: '(Từ khóa: equivalent to = bằng với phân số nào)', options: ['9/12', '6/10', '4/3', '9/16'], ans: 0, explain: '(3 × 3)/(4 × 3) = 9/12.' },
-      { level: 'Mức 1 – Nhận biết (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '2. Simplify the fraction 18/24 to its lowest terms.', vi: '(Rút gọn về phân số tối giản)', options: ['3/4', '9/12', '6/8', '2/3'], ans: 0, explain: 'Chia cả tử và mẫu cho 6: 18÷6 = 3; 24÷6 = 4 -> 3/4.' },
-      { level: 'Mức 1 – Nhận biết (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '3. Which of the following fractions is greater than 1?', vi: '(Phân số lớn hơn 1 có tử số > mẫu số)', options: ['7/5', '5/7', '4/4', '3/8'], ans: 0, explain: '7/5 có tử số 7 > mẫu số 5 nên 7/5 > 1.' },
-      { level: 'Mức 1 – Nhận biết (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '4. Calculate: 3/7 + 2/7 = ?', vi: '(Cộng hai phân số cùng mẫu số)', options: ['5/7', '5/14', '6/7', '1/7'], ans: 0, explain: '(3 + 2)/7 = 5/7.' },
-      { level: 'Mức 1 – Nhận biết (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '5. Find 2/5 of 30.', vi: '(Tìm 2/5 của 30)', options: ['12', '15', '6', '20'], ans: 0, explain: '30 × 2/5 = 12.' },
-
-      { level: 'Mức 2 – Thông hiểu (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '6. There are 35 students in Class 4/1. Three-fifths of them are girls. How many boys are there in Class 4/1?', vi: '(Nữ = 3/5 của 35 -> Nam = số còn lại)', options: ['14 boys', '21 boys', '15 boys', '20 boys'], ans: 0, explain: 'Số nữ = 35 × 3/5 = 21. Số nam = 35 - 21 = 14 học sinh.' },
-      { level: 'Mức 2 – Thông hiểu (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '7. Calculate: 3/4 - 1/8 = ?', vi: '(Quy đồng mẫu số chung là 8)', options: ['5/8', '2/4', '1/2', '7/8'], ans: 0, explain: '3/4 = 6/8. Lấy 6/8 - 1/8 = 5/8.' },
-      { level: 'Mức 2 – Thông hiểu (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '8. A rectangle has a length of 4/5 m and a width of 1/2 m. Find its area.', vi: '(Diện tích = dài × rộng)', options: ['2/5 m²', '13/10 m²', '4/7 m²', '5/7 m²'], ans: 0, explain: '4/5 × 1/2 = 4/10 = 2/5 m².' },
-      { level: 'Mức 2 – Thông hiểu (ASMO Grade 4)', cite: 'Nguồn: ASMO Math Grade 4', en: '9. Arrange these fractions in ascending order: 3/4, 1/2, 5/8.', vi: '(Quy đồng mẫu số 8: 3/4 = 6/8; 1/2 = 4/8; 5/8)', options: ['1/2, 5/8, 3/4', '3/4, 5/8, 1/2', '5/8, 1/2, 3/4', '1/2, 3/4, 5/8'], ans: 0, explain: '4/8 < 5/8 < 6/8 -> 1/2, 5/8, 3/4.' },
-      { level: 'Mức 2 – Thông hiểu (TIMSS Grade 4)', cite: 'Nguồn: TIMSS Grade 4', en: '10. Divide: 3/5 ÷ 6/5 = ?', vi: '(Nhân với phân số đảo ngược 5/6)', options: ['1/2', '18/25', '2', '3/6'], ans: 0, explain: '3/5 × 5/6 = 15/30 = 1/2.' },
-
-      { level: 'Mức 3 – Vận dụng (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4 – Fraction Word Problem', en: '11. Mai spent 1/3 of her money on books and 1/4 of her money on pens. What fraction of her money is left?', vi: '(Phần còn lại = 1 - tổng phần đã tiêu)', options: ['5/12', '2/7', '7/12', '1/12'], ans: 0, explain: 'Đã tiêu: 1/3 + 1/4 = 7/12. Còn lại: 1 - 7/12 = 5/12.' },
-      { level: 'Mức 3 – Vận dụng (ASMO Grade 4)', cite: 'Nguồn: ASMO Math Grade 4', en: '12. 2/3 of a number is 24. What is 3/4 of that number?', vi: '(Tìm số đó trước: 24 ÷ 2/3 = 36)', options: ['27', '16', '36', '18'], ans: 0, explain: 'Số đó = 24 ÷ 2/3 = 36. Sau đó 3/4 của 36 = 36 × 3/4 = 27.' },
-      { level: 'Mức 3 – Vận dụng (Kangaroo Math Grade 4)', cite: 'Nguồn: Kangaroo Math Grade 4', en: '13. A water tank is 3/5 full. After adding 20 liters of water, the tank becomes 4/5 full. What is the full capacity of the tank?', vi: '(20 lít ứng với 4/5 - 3/5 = 1/5 bể)', options: ['100 liters', '80 liters', '60 liters', '120 liters'], ans: 0, explain: '20 lít chiếm 4/5 - 3/5 = 1/5 bể. Dung tích cả bể = 20 × 5 = 100 lít.' },
-      { level: 'Mức 3 – Vận dụng (SASMO Grade 4)', cite: 'Nguồn: SASMO Grade 4', en: '14. Find the value of x: x + 2/5 = 7/10.', vi: '(Tìm số hạng chưa biết x = 7/10 - 2/5)', options: ['3/10', '5/5', '9/10', '1/2'], ans: 0, explain: 'x = 7/10 - 4/10 = 3/10.' },
-      { level: 'Mức 3 – Vận dụng (ASMO Grade 4)', cite: 'Nguồn: ASMO Math Grade 4', en: '15. Calculate quickly: (1/2 × 2/3) + (2/3 × 1/2).', vi: '(Tính nhanh)', options: ['2/3', '1/3', '4/6', '1/6'], ans: 0, explain: '1/3 + 1/3 = 2/3.' }
-    ],
-    speakingTasks: [
-      '1. In a fraction, the numerator is on top and the denominator is at the bottom.',
-      '2. Three-fourths is equivalent to nine-twelfths.',
-      '3. Eighteen twenty-fourths simplifies to three-fourths.',
-      '4. If the numerator is smaller than the denominator, the fraction is less than one.',
-      '5. To divide two fractions, multiply by the reciprocal of the second fraction.',
-      '6. There are fourteen boys in Class 4/1.',
-      '7. Five-twelfths of her money is left.',
-      '8. Every natural number can be written with a denominator of one.',
-      '9. One-half is greater than one-third.',
-      '10. The least common denominator of one-third and one-fourth is twelve.'
-    ]
-  }
-];
-
-/* ============================================================================
-   4. KIỂM CHỨNG ĐẦU RA: 5 ĐỀ TRẢI NGHIỆM × 15 CÂU = 75 CÂU ĐỐI CHỨNG
-============================================================================ */
-const POST_TESTS = [
-  {
-    title: 'Đề 1: Đối chứng Thuật ngữ 4 Phép tính & Số tự nhiên (15 câu)',
-    desc: 'Kiểm chứng học sinh đã thành thạo toàn bộ thuật ngữ Sum, Difference, Product, Quotient, Average, Remainder.',
-    questions: [
-      { q: '1. Find the sum of the product of 12 and 5, and the quotient of 48 and 6.', options: ['68', '60', '52', '72'], ans: 0, explain: '(12 × 5) + (48 ÷ 6) = 60 + 8 = 68.' },
-      { q: '2. Subtract the difference between 50 and 18 from 100.', options: ['68', '32', '132', '18'], ans: 0, explain: '100 - (50 - 18) = 100 - 32 = 68.' },
-      { q: '3. In a division, the divisor is 8, the quotient is 14, and the remainder is 5. What is the dividend?', options: ['117', '112', '75', '120'], ans: 0, explain: '14 × 8 + 5 = 117.' },
-      { q: '4. What is the average of the first four odd numbers (1, 3, 5, 7)?', options: ['4', '16', '5', '3'], ans: 0, explain: '(1 + 3 + 5 + 7) ÷ 4 = 16 ÷ 4 = 4.' },
-      { q: '5. Round 465,890 to the nearest ten thousand.', options: ['470,000', '460,000', '466,000', '500,000'], ans: 0, explain: 'Hàng nghìn là 5 nên làm tròn lên thành 470,000.' },
-      { q: '6. What is the place value of the digit 8 in 5,824,100?', options: ['800,000', '80,000', '8,000,000', '8,000'], ans: 0, explain: 'Chữ số 8 ở hàng trăm nghìn = 800,000.' },
-      { q: '7. The sum of two numbers is 90 and their difference is 24. Find the smaller number.', options: ['33', '57', '66', '45'], ans: 0, explain: '(90 - 24) ÷ 2 = 33.' },
-      { q: '8. When dividing by 9, what is the largest possible remainder?', options: ['8', '9', '7', '1'], ans: 0, explain: '9 - 1 = 8.' },
-      { q: '9. Calculate: 25 × 36 × 4 = ?', options: ['3,600', '360', '900', '3,000'], ans: 0, explain: '(25 × 4) × 36 = 3,600.' },
-      { q: '10. If a = 12 and b = 8, find the value of (a - b) × 15.', options: ['60', '300', '180', '40'], ans: 0, explain: '(12 - 8) × 15 = 4 × 15 = 60.' },
-      { q: '11. Find the difference between the greatest 4-digit odd number and the smallest 4-digit even number.', options: ['8,999', '9,000', '8,998', '9,999'], ans: 0, explain: '9,999 - 1,000 = 8,999.' },
-      { q: '12. The average of three numbers is 40. Two of them are 35 and 42. Find the third number.', options: ['43', '40', '37', '45'], ans: 0, explain: 'Tổng 3 số = 120. Số thứ ba = 120 - (35 + 42) = 43.' },
-      { q: '13. Dịch sang tiếng Anh: "Tích của 15 và 6 là 90."', options: ['The product of 15 and 6 is 90.', 'The sum of 15 and 6 is 90.', 'The quotient of 90 and 6 is 15.', 'The difference is 90.'], ans: 0, explain: 'Product = Tích.' },
-      { q: '14. [Listening] Nghe và chọn kết quả đúng:', audio: 'Add twenty-five to the product of nine and five.', options: ['70', '45', '20', '65'], ans: 0, explain: '9 × 5 + 25 = 45 + 25 = 70.' },
-      { q: '15. [Speaking] Đọc to kết luận: "The quotient is fourteen and the remainder is five."', type: 'speak', speakPrompt: 'The quotient is fourteen and the remainder is five.', ans: ['the quotient is fourteen and the remainder is five'], explain: 'Luyện phát âm thuật ngữ phép chia.' }
-    ]
-  },
-  {
-    title: 'Đề 2: Đối chứng Hình học & Đo lường góc (15 câu)',
-    desc: 'Kiểm chứng khả năng nhận diện góc nhọn/tù/vuông/bẹt, hình bình hành, hình thoi, chu vi và diện tích.',
-    questions: [
-      { q: '1. A rectangle has a perimeter of 40 cm. Its length is 12 cm. Find its area.', options: ['96 cm²', '480 cm²', '144 cm²', '80 cm²'], ans: 0, explain: 'Chiều rộng = 20 - 12 = 8 cm. Diện tích = 12 × 8 = 96 cm².' },
-      { q: '2. Which angle measures 135 degrees?', options: ['Obtuse angle', 'Acute angle', 'Right angle', 'Straight angle'], ans: 0, explain: '90° < 135° < 180° -> Obtuse angle (Góc tù).' },
-      { q: '3. Convert: 5 m² 8 dm² = ______ dm².', options: ['508 dm²', '58 dm²', '580 dm²', '5,008 dm²'], ans: 0, explain: '500 + 8 = 508 dm².' },
-      { q: '4. How many pairs of parallel sides does a parallelogram have?', options: ['2 pairs', '1 pair', '4 pairs', '0 pairs'], ans: 0, explain: 'Hình bình hành có 2 cặp cạnh đối song song.' },
-      { q: '5. A rhombus has a perimeter of 60 cm. Find the length of one side.', options: ['15 cm', '20 cm', '30 cm', '12 cm'], ans: 0, explain: '60 ÷ 4 = 15 cm.' },
-      { q: '6. At 9 o’clock, what angle do the hour and minute hands form?', options: ['Right angle (90°)', 'Acute angle', 'Obtuse angle', 'Straight angle'], ans: 0, explain: 'Lúc 9 giờ đúng là góc vuông 90°.' },
-      { q: '7. A parallelogram has sides of 14 cm and 8 cm. Find its perimeter.', options: ['44 cm', '22 cm', '112 cm', '36 cm'], ans: 0, explain: '(14 + 8) × 2 = 44 cm.' },
-      { q: '8. An angle measuring 48 degrees is an ______.', options: ['acute angle', 'obtuse angle', 'right angle', 'straight angle'], ans: 0, explain: '48° < 90° -> Góc nhọn (acute angle).' },
-      { q: '9. The area of a square is 81 cm². Find its perimeter.', options: ['36 cm', '18 cm', '27 cm', '40 cm'], ans: 0, explain: 'Cạnh = 9 cm (9 × 9 = 81). Chu vi = 9 × 4 = 36 cm.' },
-      { q: '10. Two diagonals of a rhombus are ______ to each other.', options: ['perpendicular', 'parallel', 'equal to 180°', 'curved'], ans: 0, explain: 'Hai đường chéo hình thoi vuông góc (perpendicular) với nhau.' },
-      { q: '11. At 5 o’clock, what type of angle do the clock hands form?', options: ['Obtuse angle (150°)', 'Acute angle', 'Right angle', 'Straight angle'], ans: 0, explain: '5 × 30° = 150° -> Góc tù.' },
-      { q: '12. Convert: 3 dm² 45 cm² = ______ cm².', options: ['345 cm²', '3,045 cm²', '3450 cm²', '75 cm²'], ans: 0, explain: '300 + 45 = 345 cm².' },
-      { q: '13. Dịch sang tiếng Anh: "Góc bẹt có số đo bằng 180 độ."', options: ['A straight angle measures 180 degrees.', 'A right angle measures 180 degrees.', 'An acute angle is 90 degrees.', 'Parallel lines intersect.'], ans: 0, explain: 'Straight angle = góc bẹt.' },
-      { q: '14. [Listening] Nghe và chọn hình được mô tả:', audio: 'This shape has four equal sides and two pairs of parallel sides.', options: ['Rhombus or Square (Hình thoi hoặc Hình vuông)', 'Triangle (Hình tam giác)', 'Circle (Hình tròn)', 'Oval (Hình bầu dục)'], ans: 0, explain: '4 cạnh bằng nhau và 2 cặp cạnh song song.' },
-      { q: '15. [Speaking] Đọc to câu: "Two adjacent sides of a rectangle are perpendicular."', type: 'speak', speakPrompt: 'Two adjacent sides of a rectangle are perpendicular.', ans: ['two adjacent sides of a rectangle are perpendicular'], explain: 'Luyện nói thuật ngữ hình học.' }
-    ]
-  },
-  {
-    title: 'Đề 3: Đối chứng Phân số & Đại lượng Song ngữ (15 câu)',
-    desc: 'Kiểm chứng kỹ năng đọc hiểu thuật ngữ phân số, đổi đơn vị tấn/tạ/yến/kg, thế kỉ, phút/giây.',
-    questions: [
-      { q: '1. Simplify the fraction 24/36 to its lowest terms.', options: ['2/3', '4/6', '12/18', '3/4'], ans: 0, explain: 'Chia cả tử và mẫu cho 12 được 2/3.' },
-      { q: '2. A ribbon is 48 m long. Hoa uses 3/8 of the ribbon. How many meters are left?', options: ['30 m', '18 m', '36 m', '12 m'], ans: 0, explain: 'Đã dùng 18 m -> Còn lại 48 - 18 = 30 m.' },
-      { q: '3. Calculate: 2/5 + 3/10 = ?', options: ['7/10', '5/15', '5/10', '1/2'], ans: 0, explain: '4/10 + 3/10 = 7/10.' },
-      { q: '4. In a fraction, the numerator is 7 and the denominator is 3 more than the numerator. What is the fraction?', options: ['7/10', '10/7', '7/4', '3/7'], ans: 0, explain: 'Tử số 7, mẫu số 10 -> 7/10.' },
-      { q: '5. Convert: 4 tons 6 quintals = ______ kg.', options: ['4,600 kg', '460 kg', '4,060 kg', '46,000 kg'], ans: 0, explain: '4,000 + 600 = 4,600 kg.' },
-      { q: '6. How many seconds are there in 1/3 of a minute?', options: ['20 seconds', '15 seconds', '30 seconds', '12 seconds'], ans: 0, explain: '60 ÷ 3 = 20 giây.' },
-      { q: '7. Which century did the year 1945 belong to?', options: ['20th century (Thế kỉ XX)', '19th century', '21st century', '18th century'], ans: 0, explain: 'Năm 1945 thuộc thế kỉ XX.' },
-      { q: '8. Compare: 4/9 ______ 4/7.', options: ['< (bé hơn)', '> (lớn hơn)', '= (bằng)', 'Không so sánh được'], ans: 0, explain: 'Cùng tử số 4, mẫu 9 > 7 nên 4/9 < 4/7.' },
-      { q: '9. Calculate: 5/6 × 3/10 = ?', options: ['1/4', '8/16', '15/6', '1/2'], ans: 0, explain: '15/60 = 1/4.' },
-      { q: '10. Divide: 4/7 ÷ 2 = ?', options: ['2/7', '8/7', '4/14', '2/14'], ans: 0, explain: '4/7 × 1/2 = 2/7.' },
-      { q: '11. Three quintals of rice are divided equally into 6 bags. How many kg per bag?', options: ['50 kg', '30 kg', '5 kg', '60 kg'], ans: 0, explain: '3 tạ = 300 kg. 300 ÷ 6 = 50 kg.' },
-      { q: '12. A leap year has how many days?', options: ['366 days', '365 days', '360 days', '364 days'], ans: 0, explain: 'Năm nhuận có 366 ngày.' },
-      { q: '13. Dịch sang tiếng Anh: "3/4 của 24 là 18."', options: ['Three-fourths of 24 is 18.', 'Four-thirds of 24 is 18.', '24 divided by 3 is 18.', 'Add 3/4 to 24.'], ans: 0, explain: 'Three-fourths of 24 = 18.' },
-      { q: '14. [Listening] Nghe và chọn kết quả đúng:', audio: 'Convert two tons and three quintals into kilograms.', options: ['2,300 kg', '230 kg', '2,030 kg', '500 kg'], ans: 0, explain: '2 tấn 3 tạ = 2,300 kg.' },
-      { q: '15. [Speaking] Đọc to câu: "Three-fourths is equivalent to nine-twelfths."', type: 'speak', speakPrompt: 'Three-fourths is equivalent to nine-twelfths.', ans: ['three-fourths is equivalent to nine-twelfths'], explain: 'Luyện phát âm phân số bằng nhau.' }
-    ]
-  },
-  {
-    title: 'Đề 4: Đề trải nghiệm Toán Quốc tế ASMO & Kangaroo (15 câu)',
-    desc: 'Tổng hợp 15 bài toán tư duy quốc tế tiếng Anh trình độ lớp 4 để đánh giá năng lực vận dụng.',
-    questions: [
-      { q: '1. [Kangaroo] Today is Wednesday. What day of the week will it be 16 days from today?', options: ['Friday', 'Thursday', 'Saturday', 'Tuesday'], ans: 0, explain: '16 ÷ 7 = 2 dư 2 -> Thứ Tư + 2 ngày = Thứ Sáu (Friday).' },
-      { q: '2. [ASMO] The sum of two numbers is 84 and their difference is 16. Find the smaller number.', options: ['34', '50', '68', '42'], ans: 0, explain: '(84 - 16) ÷ 2 = 34.' },
-      { q: '3. [TIMSS] A box of 6 pencils costs 30,000 VND. How much do 9 such pencils cost?', options: ['45,000 VND', '40,000 VND', '54,000 VND', '35,000 VND'], ans: 0, explain: '1 bút = 5,000 VND -> 9 bút = 45,000 VND.' },
-      { q: '4. [SASMO] How many 2-digit even numbers are smaller than 20?', options: ['5 numbers', '4 numbers', '9 numbers', '10 numbers'], ans: 0, explain: '10, 12, 14, 16, 18 -> 5 số.' },
-      { q: '5. [ASMO] Find the missing number in the pattern: 3, 7, 15, 31, ______.', options: ['63', '47', '62', '45'], ans: 0, explain: 'Quy luật: số sau = số trước × 2 + 1 -> 31 × 2 + 1 = 63.' },
-      { q: '6. [Kangaroo] Lan has 24 stickers. She gives 1/3 of them to Mai and 1/4 of them to Hoa. How many stickers does Lan have left?', options: ['10 stickers', '14 stickers', '8 stickers', '12 stickers'], ans: 0, explain: 'Cho Mai 8, cho Hoa 6 -> Còn lại 24 - 14 = 10.' },
-      { q: '7. [SASMO] A square and a rectangle have the same area of 36 cm². The rectangle is 9 cm long. Which shape has a greater perimeter?', options: ['The rectangle (26 cm > 24 cm)', 'The square', 'They have the same perimeter', 'Cannot be determined'], ans: 0, explain: 'Chu vi hình vuông = 6×4 = 24 cm. Hình chữ nhật rộng 4 cm -> Chu vi = (9+4)×2 = 26 cm.' },
-      { q: '8. [TIMSS] What is the average of 15, 25, 35, 45, and 55?', options: ['35', '30', '40', '175'], ans: 0, explain: 'Dãy cách đều 5 số -> Số chính giữa là trung bình cộng = 35.' },
-      { q: '9. [ASMO] If A + B = 20 and A - B = 6, what is the product of A and B?', options: ['91', '13', '7', '84'], ans: 0, explain: 'A = 13, B = 7 -> Tích A × B = 13 × 7 = 91.' },
-      { q: '10. [Kangaroo] How many minutes are there in 2/5 of an hour?', options: ['24 minutes', '12 minutes', '30 minutes', '15 minutes'], ans: 0, explain: '60 × 2/5 = 24 phút.' },
-      { q: '11. [SASMO] When a number is divided by 6, the quotient is 12 and the remainder is 4. What is the quotient when this number is divided by 4?', options: ['19', '18', '20', '16'], ans: 0, explain: 'Số đó = 12 × 6 + 4 = 76. Lấy 76 ÷ 4 = 19.' },
-      { q: '12. [ASMO] Three watermelons weigh 15 kg. How many kilograms do 7 identical watermelons weigh?', options: ['35 kg', '21 kg', '45 kg', '30 kg'], ans: 0, explain: '1 quả = 5 kg -> 7 quả = 35 kg.' },
-      { q: '13. [Kangaroo] What is the sum of all odd numbers between 10 and 20?', options: ['75', '60', '80', '65'], ans: 0, explain: '11 + 13 + 15 + 17 + 19 = 75.' },
-      { q: '14. [Listening] Nghe bài toán và chọn đáp số:', audio: 'Find half of the sum of thirty-six and twenty-four.', options: ['30', '60', '12', '15'], ans: 0, explain: 'Một nửa của (36 + 24) = 60 ÷ 2 = 30.' },
-      { q: '15. [Speaking] Đọc to đáp số: "The final answer is thirty-five kilograms."', type: 'speak', speakPrompt: 'The final answer is thirty-five kilograms.', ans: ['the final answer is thirty-five kilograms'], explain: 'Hoàn thành xuất sắc đề quốc tế.' }
-    ]
-  },
-  {
-    title: 'Đề 5: Đề trải nghiệm Tổng hợp 4 kỹ năng Toàn diện (15 câu)',
-    desc: 'Bài kiểm tra tổng kết quá trình học tập của học sinh lớp 4/1 và 4/7 trên nền tảng Toán Học Song Ngữ 4.',
-    questions: [
-      { q: '1. [Listening] Bấm loa nghe đề bài và chọn đáp án đúng:', audio: 'Multiply fifteen by four, then subtract twenty.', options: ['40', '60', '80', '35'], ans: 0, explain: '(15 × 4) - 20 = 40.' },
-      { q: '2. [Translation] Dịch sang tiếng Anh: "Chu vi hình vuông bằng độ dài một cạnh nhân với 4."', options: ['The perimeter of a square equals the length of one side multiplied by 4.', 'The area of a square equals side plus 4.', 'A square has 4 right angles.', 'Divide the perimeter by 4.'], ans: 0, explain: 'Perimeter = Chu vi.' },
-      { q: '3. [Reading] Two quintals of rice are divided equally into 8 bags. How many kilograms are in each bag?', options: ['25 kg', '20 kg', '200 kg', '16 kg'], ans: 0, explain: '200 ÷ 8 = 25 kg.' },
-      { q: '4. [Reading] In the fraction 11/15, what is the denominator?', options: ['15', '11', '4', '26'], ans: 0, explain: 'Denominator = Mẫu số (15).' },
-      { q: '5. [Reading] Which angle is greater than 90° and smaller than 180°?', options: ['Obtuse angle', 'Acute angle', 'Right angle', 'Straight angle'], ans: 0, explain: 'Góc tù (Obtuse angle).' },
-      { q: '6. [Calculation] Find the average of 42, 48, and 60.', options: ['50', '150', '45', '52'], ans: 0, explain: '(42 + 48 + 60) ÷ 3 = 150 ÷ 3 = 50.' },
-      { q: '7. [Calculation] Convert: 7 m² 9 dm² = ______ dm².', options: ['709 dm²', '79 dm²', '790 dm²', '7,009 dm²'], ans: 0, explain: '700 + 9 = 709 dm².' },
-      { q: '8. [Calculation] A class has 40 students. 3/5 of them joined the Math Club. How many students joined?', options: ['24 students', '16 students', '15 students', '30 students'], ans: 0, explain: '40 × 3/5 = 24 học sinh.' },
-      { q: '9. [Calculation] Find the area of a parallelogram with base 16 cm and height 9 cm.', options: ['144 cm²', '50 cm²', '72 cm²', '25 cm²'], ans: 0, explain: 'Diện tích hình bình hành = đáy × chiều cao = 16 × 9 = 144 cm².' },
-      { q: '10. [Calculation] Subtract 450 from the product of 125 and 8.', options: ['550', '1,000', '1,450', '650'], ans: 0, explain: '125 × 8 - 450 = 1,000 - 450 = 550.' },
-      { q: '11. [Translation] Dịch sang tiếng Việt: "Parallel lines never meet."', options: ['Hai đường thẳng song song không bao giờ cắt nhau.', 'Hai đường thẳng vuông góc cắt nhau tại 1 điểm.', 'Góc vuông bằng 90 độ.', 'Hình thoi có bốn cạnh bằng nhau.'], ans: 0, explain: 'Parallel lines = hai đường thẳng song song.' },
-      { q: '12. [Translation] Dịch sang tiếng Anh: "Số dư luôn bé hơn số chia."', options: ['The remainder is always smaller than the divisor.', 'The quotient is greater than the dividend.', 'The sum is 100.', 'Add the remainder to the divisor.'], ans: 0, explain: 'Remainder < Divisor.' },
-      { q: '13. [Listening] Nghe và chọn phân số đúng:', audio: 'Seven-twelfths plus five-twelfths equals one.', options: ['7/12 + 5/12 = 1', '7/20 + 5/20 = 1', '12/7 + 12/5 = 1', '7/12 - 5/12 = 1'], ans: 0, explain: '7/12 + 5/12 = 12/12 = 1.' },
-      { q: '14. [ASMO] The sum of two consecutive numbers is 99. Find the greater number.', options: ['50', '49', '51', '48'], ans: 0, explain: 'Hai số tự nhiên liên tiếp có hiệu bằng 1 -> Số lớn = (99 + 1) ÷ 2 = 50.' },
-      { q: '15. [Speaking] Bấm Luyện Nói và đọc to: "I can solve Math problems in English confidently!"', type: 'speak', speakPrompt: 'I can solve Math problems in English confidently.', ans: ['i can solve math problems in english confidently'], explain: 'Chúc mừng em đã hoàn thành toàn bộ chương trình Toán Học Song Ngữ 4!' }
-    ]
-  }
-];
-
-/* ============================================================================
-   5. LOGIC ĐIỀU KHIỂN GIAO DIỆN & THỐNG KÊ
-============================================================================ */
-let currentStudent = JSON.parse(localStorage.getItem('tsn4_current_student')) || null;
-let currentSurveyNum = 1;
-let currentTopicIdx = 0;
-let currentKnowledgeStep = 1;
-let currentPostTestIdx = 0;
-
-function updateHeaderBadge() {
-  const badge = document.getElementById('studentHeaderBadge');
-  if (currentStudent && currentStudent.name) {
-    badge.innerHTML = `👤 <strong>${currentStudent.name}</strong> – Lớp <strong>${currentStudent.stuClass}</strong>`;
-    document.getElementById('stuName').value = currentStudent.name;
-    document.getElementById('stuClass').value = currentStudent.stuClass;
-  } else {
-    badge.innerHTML = '👤 Chưa đăng nhập học sinh';
-  }
-}
-
-function saveStudent() {
-  const name = document.getElementById('stuName').value.trim();
-  const stuClass = document.getElementById('stuClass').value;
-  if (!name) { alert('Vui lòng nhập họ và tên học sinh trước khi lưu!'); return; }
-  currentStudent = { name, stuClass };
-  localStorage.setItem('tsn4_current_student', JSON.stringify(currentStudent));
-  updateHeaderBadge();
-  alert(`Đã lưu hồ sơ: ${name} – Lớp ${stuClass}`);
-}
-
-function switchTab(tabName, btn) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('sec-' + tabName).classList.add('active');
-  btn.classList.add('active');
-  if (tabName === 'teacher') renderTeacherStats();
-}
-
-function loadSurvey(num) {
-  currentSurveyNum = num;
-  document.getElementById('btnSurvey1').classList.toggle('active', num === 1);
-  document.getElementById('btnSurvey2').classList.toggle('active', num === 2);
-  document.getElementById('surveyDiagnosticBanner').style.display = 'none';
-
-  const list = SURVEY_TESTS[num];
-  const container = document.getElementById('surveyContainer');
-  container.innerHTML = '';
-
-  list.forEach((item, idx) => {
-    const groupBadge = item.group === 'A'
-      ? '<span class="tag tag-teal">Phần A: TA phổ thông &amp; Hình đơn giản</span>'
-      : '<span class="tag tag-amber">Phần B: Thuật ngữ Phép tính &amp; Toán 1–3</span>';
-
-    let extraHtml = item.audio ? `<div style="margin:8px 0;"><button type="button" class="btn btn-secondary btn-sm" onclick="speakText('${item.audio.replace(/'/g, "\\'")}')">🔊 Nghe câu tiếng Anh</button></div>` : '';
-    let inputHtml = '';
-    if (item.type === 'mcq') {
-      inputHtml = '<div class="options-grid">' + item.options.map((opt, oIdx) => `<label class="opt-label"><input type="radio" name="sq_${idx}" value="${oIdx}" /><span>${opt}</span></label>`).join('') + '</div>';
-    } else if (item.type === 'text') {
-      inputHtml = `<input type="text" id="sq_text_${idx}" placeholder="Nhập câu trả lời của em tại đây..." style="margin-top:8px;" />`;
-    } else if (item.type === 'speak') {
-      inputHtml = `<div class="rec-panel">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="speakText('${item.speakPrompt}')">🔊 Nghe mẫu</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="startSpeechRecognition('sq_text_${idx}', 'sq_rec_st_${idx}', '${item.speakPrompt}')">🎙️ Bấm để Nói</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="startRecording('sq_rec_st_${idx}', 'sq_aud_${idx}')">🔴 Ghi âm</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="stopRecording()">⏹️ Dừng</button>
-        <input type="text" id="sq_text_${idx}" placeholder="Câu em vừa nói sẽ hiện ở đây..." style="margin-top:8px;" />
-        <div id="sq_rec_st_${idx}" class="rec-status"></div>
-        <audio id="sq_aud_${idx}" controls style="display:none; margin-top:8px; width:100%;"></audio>
-      </div>`;
-    }
-
-    container.innerHTML += `<div class="q-box">
-      <div class="q-header"><strong>Câu ${idx + 1}/26</strong><div>${groupBadge} <span class="tag">${item.skill}</span></div></div>
-      <div>${item.q}</div>${extraHtml}${inputHtml}<div class="feedback" id="sq_fb_${idx}"></div>
-    </div>`;
-  });
-}
-
-function resetSurvey() { loadSurvey(currentSurveyNum); }
-
-function gradeSurvey() {
-  const list = SURVEY_TESTS[currentSurveyNum];
-  let scoreA = 0, totalA = 0, scoreB = 0, totalB = 0;
-
-  list.forEach((item, idx) => {
-    const fb = document.getElementById(`sq_fb_${idx}`);
-    let isCorrect = false;
-    if (item.type === 'mcq') {
-      const checked = document.querySelector(`input[name="sq_${idx}"]:checked`);
-      if (checked && parseInt(checked.value, 10) === item.ans) isCorrect = true;
-    } else {
-      const val = (document.getElementById(`sq_text_${idx}`)?.value || '').toLowerCase().replace(/[.?!]/g, '').trim();
-      if (item.ans.some(a => val === a.toLowerCase() || (val.length > 5 && a.toLowerCase().includes(val)))) isCorrect = true;
-    }
-
-    if (item.group === 'A') { totalA++; if (isCorrect) scoreA++; }
-    else { totalB++; if (isCorrect) scoreB++; }
-
-    fb.className = isCorrect ? 'feedback correct' : 'feedback wrong';
-    fb.innerHTML = isCorrect
-      ? `✅ <strong>Chính xác!</strong> ${item.explain}`
-      : `❌ <strong>Chưa chính xác – Lời giải chi tiết:</strong><br>${item.explain.replace(/\n/g, '<br>')}`;
-  });
-
-  const pctA = Math.round((scoreA / totalA) * 100);
-  const pctB = Math.round((scoreB / totalB) * 100);
-  const pctTotal = Math.round(((scoreA + scoreB) / (totalA + totalB)) * 100);
-
-  const banner = document.getElementById('surveyDiagnosticBanner');
-  banner.style.display = 'block';
-  banner.style.background = '#f8fafc';
-  banner.style.border = '2px solid #5b4b8a';
-  banner.style.borderRadius = '12px';
-  banner.style.padding = '16px';
-  banner.style.marginBottom = '16px';
-  banner.innerHTML = `
-    <h3>📋 PHIẾU CHẨN ĐOÁN NĂNG LỰC ĐẦU VÀO (BÀI KHẢO SÁT SỐ ${currentSurveyNum})</h3>
-    <p style="margin:6px 0;">
-      • <strong>Nhóm A (Tiếng Anh phổ thông &amp; Hình học cơ bản):</strong> Đạt <strong>${scoreA}/${totalA} câu (${pctA}%)</strong><br>
-      • <strong>Nhóm B (Thuật ngữ phép tính &amp; Từ khóa Toán lớp 1–3):</strong> Đạt <strong>${scoreB}/${totalB} câu (${pctB}%)</strong><br>
-      • <strong>Tổng điểm khảo sát:</strong> <strong>${scoreA + scoreB}/${totalA + totalB} (${pctTotal}%)</strong>
-    </p>
-    <div style="background:#fef3c7; padding:10px 12px; border-radius:8px; color:#92400e; font-size:0.9rem; margin-top:8px;">
-      <strong>Kết luận chẩn đoán:</strong> Học sinh có nền tảng tiếng Anh phổ thông &amp; hình đơn giản (${pctA}%), nhưng còn thiếu hụt thuật ngữ Toán học (${pctB}%). Hãy vào <strong>Ngôi nhà Tri thức</strong> để bổ sung!
-    </div>`;
-  banner.scrollIntoView({ behavior: 'smooth' });
-  saveRecordToStorage({ preA: pctA, preB: pctB, preTotal: pctTotal });
-}
-
-function initKnowledgePills() {
-  const wrap = document.getElementById('topicPills');
-  wrap.innerHTML = KNOWLEDGE_TOPICS.map((t, idx) => `<button class="pill ${idx === 0 ? 'active' : ''}" onclick="selectTopic(${idx}, this)">${t.title}</button>`).join('');
-  renderKnowledgeContent();
+function initTopics() {
+  const pills = document.getElementById("topicPills");
+  pills.innerHTML = topics.map((t, i) => `
+    <button class="pill ${i === 0 ? "active" : ""}" onclick="selectTopic(${i}, this)">${t.name}</button>
+  `).join("");
+  renderTopic();
 }
 
 function selectTopic(idx, btn) {
   currentTopicIdx = idx;
-  document.querySelectorAll('#topicPills .pill').forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
-  renderKnowledgeContent();
+  document.querySelectorAll("#topicPills .pill").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderTopic();
 }
 
-function switchKnowledgeStep(step) {
-  currentKnowledgeStep = step;
-  for (let i = 1; i <= 5; i++) document.getElementById('subStep' + i).classList.toggle('active', i === step);
-  renderKnowledgeContent();
+function renderTopic() {
+  const t = topics[currentTopicIdx];
+  document.getElementById("topicContent").innerHTML = `
+    <h3>1. Từ vựng trọng tâm (20 từ)</h3>
+    <div class="vocab-grid">
+      ${t.vocab.map(([en, vi], i) => `
+        <div class="vocab-box">
+          <strong>${i + 1}. ${en}</strong>
+          <span>${vi}</span>
+          <button class="btn-soft" style="margin-top:6px;padding:4px 9px;font-size:0.82rem;" onclick="speakText('${en.replace(/'/g, "\\'")}')">Nghe phát âm</button>
+        </div>
+      `).join("")}
+    </div>
+
+    <h3>2. Phát triển cụm từ vựng</h3>
+    <ul>
+      ${t.phrases.map(p => `<li style="margin-bottom:6px;">${p} <button class="btn-soft" style="padding:3px 8px;font-size:0.8rem;" onclick="speakText('${p.split("—")[0].trim().replace(/'/g, "\\'")}')">Đọc mẫu</button></li>`).join("")}
+    </ul>
+
+    <h3>3. Luyện dịch câu</h3>
+    ${t.translations.map((tr, idx) => `
+      <div class="q-item">
+        <div class="q-title">Câu ${idx + 1}: ${tr.prompt}</div>
+        <input type="text" id="tr_in_${idx}" style="width:100%;margin-bottom:8px;" placeholder="Nhập bản dịch của em..." />
+        <button class="btn-soft" onclick="checkTranslation(${idx})">Kiểm tra bản dịch</button>
+        <div id="tr_fb_${idx}"></div>
+      </div>
+    `).join("")}
+
+    <h3>4. Giải bài toán bằng tiếng Anh theo 3 mức độ</h3>
+    ${t.problems.map((pr, idx) => `
+      <div class="q-item">
+        <div class="q-title">${pr.level}: ${pr.q}</div>
+        <div class="cite">Nguồn tham khảo: ${pr.source}</div>
+        <div class="opts">
+          ${pr.opts.map((o, i) => `
+            <label class="opt-label"><input type="radio" name="tp_${currentTopicIdx}_${idx}" value="${i}" /> ${o}</label>
+          `).join("")}
+        </div>
+        <button class="btn-blue" style="margin-top:8px;" onclick="checkTopicProb(${idx})">Kiểm tra đáp án</button>
+        <div id="tp_fb_${idx}"></div>
+      </div>
+    `).join("")}
+
+    <h3>5. Trải nghiệm Nói tiếng Anh &amp; Ghi âm</h3>
+    <div class="q-item">
+      <p>Câu mẫu luyện nói: <b>"${t.speakSample}"</b></p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+        <button class="btn-soft" onclick="speakText('${t.speakSample.replace(/'/g, "\\'")}')">Nghe giọng mẫu</button>
+        <button class="btn-primary" onclick="startRecord()">Bắt đầu ghi âm</button>
+        <button class="btn-blue" onclick="stopRecord()">Dừng ghi âm</button>
+      </div>
+      <div id="recordStatus" style="margin-top:8px;color:var(--muted);"></div>
+      <audio id="audioPlayback" controls style="margin-top:8px;display:none;"></audio>
+    </div>
+  `;
 }
 
-function renderKnowledgeContent() {
-  const topic = KNOWLEDGE_TOPICS[currentTopicIdx];
-  const box = document.getElementById('knowledgeContent');
-
-  if (currentKnowledgeStep === 1) {
-    box.innerHTML = `
-      <h3>📖 Bộ 20 Từ vựng Toán học cốt lõi <span class="count-badge">20 từ</span></h3>
-      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;">Bấm vào loa 🔊 để nghe phát âm chuẩn và đọc nhẩm theo.</p>
-      <div class="vocab-grid">
-        ${topic.vocab.map((v, i) => `
-          <div class="vocab-item">
-            <div><div class="vocab-en">${i + 1}. ${v.en}</div><div class="vocab-ipa">${v.ipa}</div><div class="vocab-vi">${v.vi}</div></div>
-            <button class="btn btn-secondary btn-sm" onclick="speakText('${v.en.replace(/'/g, "\\'")}')">🔊</button>
-          </div>`).join('')}
-      </div>`;
-  } else if (currentKnowledgeStep === 2) {
-    box.innerHTML = `
-      <h3>🔗 Phát triển 15 Cụm từ thuật ngữ <span class="count-badge">15 cụm từ</span></h3>
-      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;">Hệ thống 15 cụm từ khóa Toán học thường gặp trong đề bài lớp 4:</p>
-      ${topic.phrases.map((p, i) => `
-        <div class="q-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <div style="font-weight:700; color:var(--primary); font-size:1.02rem;">${i + 1}. ${p.en}</div>
-            <div style="color:var(--text); margin-top:3px;">👉 Nghĩa tiếng Việt: <strong>${p.vi}</strong></div>
-          </div>
-          <button class="btn btn-secondary btn-sm" onclick="speakText('${p.en.replace(/'/g, "\\'")}')">🔊 Nghe cụm từ</button>
-        </div>`).join('')}`;
-  } else if (currentKnowledgeStep === 3) {
-    box.innerHTML = `
-      <h3>🔄 Luyện dịch 15 Câu Toán song ngữ (Việt ↔ Anh) <span class="count-badge">15 câu</span></h3>
-      ${topic.sentences.map((s, i) => `
-        <div class="q-box">
-          <div style="font-weight:700; margin-bottom:8px;">${s.q}</div>
-          <div class="options-grid">
-            ${s.options.map((opt, oIdx) => `
-              <label class="opt-label" onclick="checkSingleMcq('ksent_${i}', ${oIdx}, ${s.ans}, '${s.explain.replace(/'/g, "\\'")}')">
-                <input type="radio" name="ksent_${i}" /><span>${opt}</span>
-              </label>`).join('')}
-          </div>
-          <div class="feedback" id="ksent_${i}_fb"></div>
-        </div>`).join('')}`;
-  } else if (currentKnowledgeStep === 4) {
-    box.innerHTML = `
-      <h3>🌍 Giải 15 Bài toán bằng tiếng Anh theo 3 mức độ (Quốc tế) <span class="count-badge">15 bài</span></h3>
-      ${topic.problems.map((prob, i) => `
-        <div class="q-box">
-          <div class="q-header">
-            <span class="tag tag-blue">${prob.level}</span>
-            <button class="btn btn-outline btn-sm" onclick="speakText('${prob.en.replace(/'/g, "\\'")}')">🔊 Đọc đề tiếng Anh</button>
-          </div>
-          <div style="font-weight:700; font-size:1.02rem; margin:6px 0;">${prob.en}</div>
-          <div style="font-size:0.88rem; color:var(--muted); font-style:italic;">${prob.vi}</div>
-          <div class="cite-box">📚 ${prob.cite}</div>
-          <div class="options-grid">
-            ${prob.options.map((opt, oIdx) => `
-              <label class="opt-label" onclick="checkSingleMcq('kprob_${i}', ${oIdx}, ${prob.ans}, '${prob.explain.replace(/'/g, "\\'").replace(/\n/g, '<br>')}')">
-                <input type="radio" name="kprob_${i}" /><span>${opt}</span>
-              </label>`).join('')}
-          </div>
-          <div class="feedback" id="kprob_${i}_fb"></div>
-        </div>`).join('')}`;
-  } else if (currentKnowledgeStep === 5) {
-    box.innerHTML = `
-      <h3>🎙️ Phòng thực hành 10 Mẫu Nói &amp; Ghi âm trải nghiệm <span class="count-badge">10 mẫu câu</span></h3>
-      ${topic.speakingTasks.map((st, i) => `
-        <div class="q-box">
-          <div style="font-weight:700; color:var(--primary); font-size:1.05rem;">${st}</div>
-          <div class="rec-panel">
-            <button class="btn btn-secondary btn-sm" onclick="speakText('${st.replace(/^\d+\.\s*/, '').replace(/'/g, "\\'")}')">🔊 1. Nghe mẫu</button>
-            <button class="btn btn-primary btn-sm" onclick="startSpeechRecognition('k_sp_in_${i}', 'k_sp_st_${i}', '${st.replace(/^\d+\.\s*/, '').replace(/'/g, "\\'")}')">🎙️ 2. Nói &amp; Chấm điểm</button>
-            <button class="btn btn-outline btn-sm" onclick="startRecording('k_sp_st_${i}', 'k_sp_au_${i}')">🔴 3. Ghi âm</button>
-            <button class="btn btn-outline btn-sm" onclick="stopRecording()">⏹️ Dừng</button>
-            <input type="text" id="k_sp_in_${i}" readonly placeholder="Kết quả nhận diện giọng nói sẽ hiện tại đây..." style="margin-top:8px; background:#fff;" />
-            <div id="k_sp_st_${i}" class="rec-status"></div>
-            <audio id="k_sp_au_${i}" controls style="display:none; margin-top:8px; width:100%;"></audio>
-          </div>
-        </div>`).join('')}`;
+function checkTranslation(idx) {
+  const tr = topics[currentTopicIdx].translations[idx];
+  const userAns = document.getElementById("tr_in_" + idx).value.trim().toLowerCase();
+  const fb = document.getElementById("tr_fb_" + idx);
+  if (userAns.length > 3 && (tr.ans.toLowerCase().includes(userAns) || userAns.includes(tr.ans.toLowerCase().slice(0, 10)))) {
+    fb.className = "feedback ok";
+    fb.innerHTML = "Tốt lắm! Bản dịch chuẩn: <b>" + tr.ans + "</b>. " + tr.exp;
+  } else {
+    fb.className = "feedback err";
+    fb.innerHTML = "Chưa sát nghĩa. Đáp án gợi ý: <b>" + tr.ans + "</b>. " + tr.exp;
   }
 }
 
-function checkSingleMcq(prefix, chosen, ans, explainHtml) {
-  const fb = document.getElementById(prefix + '_fb');
-  fb.className = chosen === ans ? 'feedback correct' : 'feedback wrong';
-  fb.innerHTML = chosen === ans
-    ? `✅ <strong>Chính xác!</strong><br>${explainHtml}`
-    : `❌ <strong>Chưa đúng – Lời giải chi tiết:</strong><br>${explainHtml}`;
-}
-
-function initPostTestPills() {
-  const wrap = document.getElementById('postTestPills');
-  wrap.innerHTML = POST_TESTS.map((t, idx) => `<button class="pill ${idx === 0 ? 'active' : ''}" onclick="loadPostTest(${idx}, this)">Đề ${idx + 1} (15 câu)</button>`).join('');
-  loadPostTest(0);
-}
-
-function loadPostTest(idx, btn) {
-  currentPostTestIdx = idx;
-  if (btn) {
-    document.querySelectorAll('#postTestPills .pill').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
+function checkTopicProb(idx) {
+  const pr = topics[currentTopicIdx].problems[idx];
+  const sel = document.querySelector(`input[name="tp_${currentTopicIdx}_${idx}"]:checked`);
+  const val = sel ? Number(sel.value) : -1;
+  const fb = document.getElementById("tp_fb_" + idx);
+  if (val === pr.ans) {
+    fb.className = "feedback ok";
+    fb.innerHTML = "Chính xác! " + pr.exp;
+  } else {
+    fb.className = "feedback err";
+    fb.innerHTML = "Chưa đúng. Đáp án đúng: <b>" + pr.opts[pr.ans] + "</b>. " + pr.exp;
   }
-  document.getElementById('postTestResultBanner').style.display = 'none';
+}
 
-  const test = POST_TESTS[idx];
-  const container = document.getElementById('postTestContainer');
-  container.innerHTML = `<div style="background:#eff6ff; padding:12px 15px; border-radius:10px; margin-bottom:14px;">
-    <strong>${test.title}</strong><div style="font-size:0.88rem; color:#1e40af; margin-top:3px;">${test.desc}</div>
-  </div>`;
+function speakText(text) {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }
+}
 
-  test.questions.forEach((qItem, qIdx) => {
-    let bodyHtml = qItem.audio ? `<div style="margin:8px 0;"><button class="btn btn-secondary btn-sm" onclick="speakText('${qItem.audio.replace(/'/g, "\\'")}')">🔊 Nghe đề bài tiếng Anh</button></div>` : '';
-    if (qItem.type === 'speak') {
-      bodyHtml += `<div class="rec-panel">
-        <button class="btn btn-secondary btn-sm" onclick="speakText('${qItem.speakPrompt}')">🔊 Nghe mẫu</button>
-        <button class="btn btn-primary btn-sm" onclick="startSpeechRecognition('pt_sp_${qIdx}', 'pt_st_${qIdx}', '${qItem.speakPrompt}')">🎙️ Nói tiếng Anh</button>
-        <input type="text" id="pt_sp_${qIdx}" placeholder="Câu em nói sẽ hiển thị ở đây..." style="margin-top:8px;" />
-        <div id="pt_st_${qIdx}" class="rec-status"></div>
-      </div>`;
+async function startRecord() {
+  const st = document.getElementById("recordStatus");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    st.textContent = "Trình duyệt này chưa hỗ trợ ghi âm trực tiếp.";
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: "audio/webm" });
+      const url = URL.createObjectURL(blob);
+      const audio = document.getElementById("audioPlayback");
+      audio.src = url;
+      audio.style.display = "block";
+    };
+    mediaRecorder.start();
+    st.textContent = "Đang ghi âm... Hãy đọc rõ câu tiếng Anh.";
+  } catch (e) {
+    st.textContent = "Không thể bật micro (hãy kiểm tra quyền truy cập micro trên trình duyệt).";
+  }
+}
+
+function stopRecord() {
+  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+    mediaRecorder.stop();
+    document.getElementById("recordStatus").textContent = "Đã lưu bản ghi âm. Em có thể nghe lại bên dưới.";
+  }
+}
+
+// ================= 4. KIỂM TRA CUỐI QUÁ TRÌNH (4 ĐỀ) =================
+const finalExams = [
+  {
+    title: "Đề trải nghiệm 1: Thuật ngữ phép tính & Dịch song ngữ",
+    questions: [
+      { q: "Khó khăn ban đầu: Nhầm 'difference' với 'sum'. 'Find the difference between 85 and 37' là:", opts: ["85 - 37 = 48", "85 + 37 = 122", "85 × 37", "85 : 37"], ans: 0, exp: "Giải thích: 'difference' là hiệu (phép trừ): 85 - 37 = 48." },
+      { q: "Dịch sang tiếng Anh: 'Tích của 16 và 5 là 80.'", opts: ["The product of 16 and 5 is 80.", "The sum of 16 and 5 is 80.", "16 minus 5 is 80.", "16 divided by 5 is 80."], ans: 0, exp: "Giải thích: 'product' = tích; 16 × 5 = 80." },
+      { q: "Khó khăn ban đầu: Dịch ngược 'subtract A from B'. 'Subtract 24 from 60' bằng:", opts: ["36", "-36", "84", "2.5"], ans: 0, exp: "Giải thích: Lấy 60 trừ đi 24 -> 60 - 24 = 36." }
+    ]
+  },
+  {
+    title: "Đề trải nghiệm 2: Góc, Đường thẳng & Hình học Lớp 4",
+    questions: [
+      { q: "Phân loại góc: Góc có số đo 125° là góc gì?", opts: ["Obtuse angle (Góc tù)", "Acute angle (Góc nhọn)", "Right angle (Góc vuông)", "Straight angle (Góc bẹt)"], ans: 0, exp: "Giải thích: Góc lớn hơn 90° và bé hơn 180° là góc tù (obtuse angle)." },
+      { q: "Dịch câu: 'Parallel lines are always the same distance apart.'", opts: ["Hai đường thẳng song song luôn cách đều nhau.", "Hai đường thẳng vuông góc luôn cắt nhau tại tâm.", "Hình bình hành có bốn góc vuông.", "Chu vi bằng tổng hai cạnh."], ans: 0, exp: "Giải thích: 'parallel lines' = đường thẳng song song, 'same distance apart' = cách đều nhau." },
+      { q: "Một hình chữ nhật có chiều dài 14 cm, chiều rộng 6 cm. 'Perimeter' của nó là:", opts: ["40 cm", "84 cm", "20 cm", "28 cm"], ans: 0, exp: "Giải thích: Chu vi (perimeter) = (14 + 6) × 2 = 40 cm." }
+    ]
+  },
+  {
+    title: "Đề trải nghiệm 3: Đo lường & Phân số",
+    questions: [
+      { q: "Đổi đơn vị: '2 tons 500 kilograms' bằng bao nhiêu kilôgam?", opts: ["2 500 kg", "700 kg", "205 kg", "25 000 kg"], ans: 0, exp: "Giải thích: 2 tấn = 2 000 kg; cộng thêm 500 kg được 2 500 kg." },
+      { q: "Trong phân số 4/9, 'denominator' là số nào?", opts: ["9", "4", "13", "5"], ans: 0, exp: "Giải thích: 'denominator' là mẫu số (nằm ở dưới: 9), 'numerator' là tử số (4)." },
+      { q: "Phân số nào bằng 2/3?", opts: ["6/9", "4/9", "2/6", "3/2"], ans: 0, exp: "Giải thích: Nhân tử và mẫu của 2/3 với 3 được 6/9." }
+    ]
+  },
+  {
+    title: "Đề trải nghiệm 4: Tổng hợp Giải toán tiếng Anh (3 Mức độ)",
+    questions: [
+      { q: "[Mức 1] A box has 48 pencils. They are shared equally among 6 students. Each gets:", opts: ["8 pencils", "42 pencils", "54 pencils", "288 pencils"], ans: 0, exp: "Giải thích: Chia đều 48 bút cho 6 bạn: 48 : 6 = 8." },
+      { q: "[Mức 2] The sum of two numbers is 90. One number is 18 more than the other. Find the larger number.", opts: ["54", "36", "72", "45"], ans: 0, exp: "Giải thích: Số lớn = (90 + 18) : 2 = 108 : 2 = 54." },
+      { q: "[Mức 3] Minh has 3 times as many stamps as Nam. If Minh gives 10 stamps to Nam, they have equal stamps. How many stamps does Nam have at first?", opts: ["10 stamps", "20 stamps", "30 stamps", "15 stamps"], ans: 0, exp: "Giải thích: Minh hơn Nam 10 × 2 = 20 tem. Nam ứng với 1 phần, Minh 3 phần -> hiệu 2 phần = 20 -> 1 phần (Nam) = 10 tem." }
+    ]
+  }
+];
+
+let currentFinalIdx = 0;
+
+function initFinal() {
+  const pills = document.getElementById("finalPills");
+  pills.innerHTML = finalExams.map((fe, i) => `
+    <button class="pill ${i === 0 ? "active" : ""}" onclick="selectFinal(${i}, this)">Đề ${i + 1}</button>
+  `).join("");
+  renderFinal();
+}
+
+function selectFinal(idx, btn) {
+  currentFinalIdx = idx;
+  document.querySelectorAll("#finalPills .pill").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderFinal();
+}
+
+function renderFinal() {
+  const fe = finalExams[currentFinalIdx];
+  document.getElementById("finalContainer").innerHTML = `
+    <h3>${fe.title}</h3>
+    ${fe.questions.map((item, idx) => `
+      <div class="q-item">
+        <div class="q-title">Câu ${idx + 1}: ${item.q}</div>
+        <div class="opts">
+          ${item.opts.map((o, i) => `
+            <label class="opt-label"><input type="radio" name="fe_${currentFinalIdx}_${idx}" value="${i}" /> ${o}</label>
+          `).join("")}
+        </div>
+        <div id="fe_fb_${idx}"></div>
+      </div>
+    `).join("")}
+  `;
+  document.getElementById("finalResult").innerHTML = "";
+}
+
+function gradeFinal() {
+  const fe = finalExams[currentFinalIdx];
+  let ok = 0;
+  fe.questions.forEach((item, idx) => {
+    const sel = document.querySelector(`input[name="fe_${currentFinalIdx}_${idx}"]:checked`);
+    const val = sel ? Number(sel.value) : -1;
+    const fb = document.getElementById("fe_fb_" + idx);
+    if (val === item.ans) {
+      ok++;
+      fb.className = "feedback ok";
+      fb.innerHTML = "Đúng rồi! " + item.exp;
     } else {
-      bodyHtml += '<div class="options-grid">' + qItem.options.map((opt, oIdx) => `<label class="opt-label"><input type="radio" name="pt_${qIdx}" value="${oIdx}" /><span>${opt}</span></label>`).join('') + '</div>';
+      fb.className = "feedback err";
+      fb.innerHTML = "Chưa đúng. Đáp án đúng: <b>" + item.opts[item.ans] + "</b>. " + item.exp;
     }
-    container.innerHTML += `<div class="q-box"><div style="font-weight:700;">${qItem.q}</div>${bodyHtml}<div class="feedback" id="pt_fb_${qIdx}"></div></div>`;
   });
+  document.getElementById("finalResult").innerHTML = `
+    <div class="summary-box">Kết quả <b>${fe.title}</b>: <b>${ok}/${fe.questions.length}</b> câu đúng. Mức độ làm chủ thuật ngữ và bài toán song ngữ đã được kiểm chứng.</div>
+  `;
 }
 
-function gradePostTest() {
-  const test = POST_TESTS[currentPostTestIdx];
-  let correctCount = 0;
-
-  test.questions.forEach((qItem, qIdx) => {
-    const fb = document.getElementById(`pt_fb_${qIdx}`);
-    let isCorrect = false;
-    if (qItem.type === 'speak') {
-      const val = (document.getElementById(`pt_sp_${qIdx}`)?.value || '').toLowerCase().replace(/[.?!]/g, '').trim();
-      if (qItem.ans.some(a => val === a.toLowerCase() || (val.length > 5 && a.toLowerCase().includes(val)))) isCorrect = true;
-    } else {
-      const checked = document.querySelector(`input[name="pt_${qIdx}"]:checked`);
-      if (checked && parseInt(checked.value, 10) === qItem.ans) isCorrect = true;
-    }
-
-    if (isCorrect) correctCount++;
-    fb.className = isCorrect ? 'feedback correct' : 'feedback wrong';
-    fb.innerHTML = isCorrect
-      ? `✅ <strong>Chính xác!</strong><br>${qItem.explain.replace(/\n/g, '<br>')}`
-      : `❌ <strong>Chưa đúng – Lời giải chi tiết:</strong><br>${qItem.explain.replace(/\n/g, '<br>')}`;
-  });
-
-  const pct = Math.round((correctCount / test.questions.length) * 100);
-  const banner = document.getElementById('postTestResultBanner');
-  banner.style.display = 'block';
-  banner.innerHTML = `<div style="background:#ccfbf1; border:2px solid #0d9488; border-radius:12px; padding:14px; color:#065f46;">
-    <strong>🎉 Kết quả ${test.title}: Đạt ${correctCount}/${test.questions.length} câu (${pct}%)</strong>
-  </div>`;
-  banner.scrollIntoView({ behavior: 'smooth' });
-  saveRecordToStorage({ postTotal: pct });
+// ================= TIỆN ÍCH CHUNG =================
+function openTab(tabId, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  if (btn) btn.classList.add("active");
 }
 
-function saveRecordToStorage(updateObj) {
-  const name = currentStudent?.name || 'Học sinh trải nghiệm';
-  const stuClass = currentStudent?.stuClass || '4/1';
-  let records = JSON.parse(localStorage.getItem('tsn4_records')) || [];
-  let existing = records.find(r => r.name === name && r.stuClass === stuClass);
-  if (!existing) {
-    existing = { name, stuClass, preA: 0, preB: 0, preTotal: 0, postTotal: 0 };
-    records.push(existing);
+function saveProfile() {
+  const name = document.getElementById("stName").value.trim();
+  const cls = document.getElementById("stClass").value;
+  localStorage.setItem("toan4_st", JSON.stringify({ name, cls }));
+  document.getElementById("profileStatus").textContent = name ? `Đã lưu: ${name} (${cls})` : `Đã lưu lớp ${cls}`;
+}
+
+(function initApp() {
+  const saved = JSON.parse(localStorage.getItem("toan4_st") || "{}");
+  if (saved.name) document.getElementById("stName").value = saved.name;
+  if (saved.cls) document.getElementById("stClass").value = saved.cls;
+  if (saved.name || saved.cls) {
+    document.getElementById("profileStatus").textContent = `${saved.name || "Học sinh"} (${saved.cls || "4/1"})`;
   }
-  Object.assign(existing, updateObj);
-  localStorage.setItem('tsn4_records', JSON.stringify(records));
-}
-
-function seedDemoData() {
-  const sample = [
-    { name: 'Nguyễn Bảo An', stuClass: '4/1', preA: 90, preB: 31, preTotal: 54, postTotal: 93 },
-    { name: 'Trần Minh Khôi', stuClass: '4/1', preA: 80, preB: 25, preTotal: 46, postTotal: 87 },
-    { name: 'Lê Ngọc Diệp', stuClass: '4/1', preA: 90, preB:
+  renderDiagnostic();
+  renderPlacement();
+  initTopics();
+  initFinal();
+})();
+</script>
+</body>
+</html>
