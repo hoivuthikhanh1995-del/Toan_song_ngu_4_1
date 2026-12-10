@@ -1367,11 +1367,7 @@
         this.bindMobileAudioUnlock();
 
         this.updateNavbar();
-        if (this.state.student) {
-          this.navigate("dashboard");
-        } else {
-          this.navigate("home");
-        }
+        this.navigate("home");
       },
 
       bindMobileAudioUnlock() {
