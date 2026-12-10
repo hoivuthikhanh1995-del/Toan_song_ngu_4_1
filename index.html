@@ -35,7 +35,9 @@
     }
     /* Giữ chữ trắng cho các nút bấm nền đậm */
     .btn-dark-ink,
-    .btn-dark-ink span {
+    .btn-dark-ink span,
+    .uniform-ink .btn-dark-ink,
+    .uniform-ink .btn-dark-ink span {
       color: #ffffff !important;
     }
     /* Thẻ bo tròn lớn & nút bấm nổi 3D thân thiện với học sinh lớp 4 */
@@ -1360,12 +1362,46 @@
         } else {
           this.state = JSON.parse(JSON.stringify(defaultState));
         }
+
+        // Mở khóa âm thanh trên thiết bị di động ngay ở lần chạm đầu tiên
+        this.bindMobileAudioUnlock();
+
         this.updateNavbar();
         if (this.state.student) {
           this.navigate("dashboard");
         } else {
           this.navigate("home");
         }
+      },
+
+      bindMobileAudioUnlock() {
+        const unlock = () => {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              if (!this._audioCtx) this._audioCtx = new AudioCtx();
+              if (this._audioCtx.state === "suspended") this._audioCtx.resume();
+            }
+            if ("speechSynthesis" in window) {
+              window.speechSynthesis.getVoices();
+              const silent = new SpeechSynthesisUtterance("");
+              silent.volume = 0;
+              window.speechSynthesis.speak(silent);
+            }
+          } catch (e) {}
+          document.removeEventListener("touchstart", unlock, true);
+          document.removeEventListener("click", unlock, true);
+        };
+        document.addEventListener("touchstart", unlock, true);
+        document.addEventListener("click", unlock, true);
+      },
+
+      logoutStudent() {
+        localStorage.removeItem(STORAGE_KEY);
+        this.state = JSON.parse(JSON.stringify(defaultState));
+        this.updateNavbar();
+        this.toast("Đã thoát thông tin học sinh cũ. Em hãy nhập tên và lớp mới nhé!", "info");
+        this.navigate("home");
       },
 
       saveState() {
@@ -1420,16 +1456,93 @@
       },
 
       speak(text, rate = 0.95) {
-        if (!("speechSynthesis" in window)) {
-          this.toast("Trình duyệt chưa hỗ trợ phát âm thanh.", "warning");
-          return;
+        const cleanText = String(text || "").trim();
+        if (!cleanText) return;
+
+        // 1. Đánh thức AudioContext & HTML5 Audio trên iOS Safari / Android Chrome
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!this._audioCtx) this._audioCtx = new AudioCtx();
+            if (this._audioCtx.state === "suspended") {
+              this._audioCtx.resume();
+            }
+          }
+        } catch (e) {}
+
+        // 2. Hàm dự phòng phát giọng đọc qua HTML5 Audio (hoạt động tốt ngay cả khi điện thoại tắt TTS hoặc mở trong Zalo)
+        const playHtmlAudioFallback = () => {
+          try {
+            if (this._htmlAudio) {
+              this._htmlAudio.pause();
+              this._htmlAudio.currentTime = 0;
+            }
+            const encoded = encodeURIComponent(cleanText.slice(0, 180));
+            const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=en&client=tw-ob`;
+            const audio = new Audio(audioUrl);
+            audio.playbackRate = rate < 0.8 ? 0.8 : 1.0;
+            this._htmlAudio = audio;
+            const p = audio.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(() => {
+                this.toast("Nếu điện thoại chưa có tiếng, em hãy bật âm lượng media (nút tăng âm lượng) hoặc mở link bằng Chrome/Safari nhé!", "warning");
+              });
+            }
+          } catch (err) {
+            this.toast("Em hãy mở link bằng Chrome hoặc Safari và tăng âm lượng điện thoại để nghe rõ nhé!", "warning");
+          }
+        };
+
+        // 3. Ưu tiên gọi đồng bộ Web Speech API ngay trong thao tác bấm nút của học sinh (bắt buộc với iOS Safari)
+        if ("speechSynthesis" in window) {
+          try {
+            const synth = window.speechSynthesis;
+            synth.cancel();
+
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.lang = "en-US";
+            utter.rate = rate;
+            utter.pitch = 1.05;
+            utter.volume = 1.0;
+
+            const voices = synth.getVoices ? synth.getVoices() : [];
+            if (voices && voices.length > 0) {
+              const enVoice =
+                voices.find(v => v.lang === "en-US" && !v.localService) ||
+                voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-us")) ||
+                voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-gb")) ||
+                voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+              if (enVoice) {
+                utter.voice = enVoice;
+                utter.lang = enVoice.lang;
+              }
+            }
+
+            let speechStarted = false;
+            utter.onstart = () => {
+              speechStarted = true;
+            };
+            utter.onerror = () => {
+              if (!speechStarted) playHtmlAudioFallback();
+            };
+
+            synth.resume();
+            synth.speak(utter);
+
+            // Kiểm tra sau 650ms: nếu điện thoại chặn SpeechSynthesis (như trình duyệt Zalo hoặc thiếu gói giọng đọc) -> tự động chuyển sang HTML5 Audio
+            setTimeout(() => {
+              if (!speechStarted && !synth.speaking) {
+                playHtmlAudioFallback();
+              }
+            }, 650);
+            return;
+          } catch (e) {
+            playHtmlAudioFallback();
+            return;
+          }
         }
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "en-US";
-        utter.rate = rate;
-        utter.pitch = 1.05;
-        window.speechSynthesis.speak(utter);
+
+        playHtmlAudioFallback();
       },
 
       practicePronunciation(targetWord, resultElemId) {
@@ -1655,6 +1768,7 @@
 
         return `
           <div class="max-w-4xl mx-auto space-y-7">
+            <!-- Top Compact Status Bar -->
             <div class="kid-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-center gap-3.5">
                 <div class="w-14 h-14 rounded-2xl bg-sky-100 border-2 border-sky-300 flex items-center justify-center text-2xl shrink-0">
@@ -1663,6 +1777,9 @@
                 <div>
                   <span class="text-xs font-extrabold uppercase">LỚP ${this.state.student.className} • TRƯỜNG TH TRẦN QUANG DIỆU</span>
                   <h1 class="text-xl sm:text-2xl font-extrabold uppercase">CHÀO ${this.state.student.name}!</h1>
+                  <button type="button" onclick="app.logoutStudent()" class="mt-1 px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold uppercase">
+                    🔄 ĐỔI TÊN / ĐỔI LỚP
+                  </button>
                 </div>
               </div>
 
