@@ -92,14 +92,14 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-slate-900 uniform-ink">
 
+  <!-- PERSISTENT AUDIO ELEMENT FOR ZALO / IN-APP WEBVIEW COMPATIBILITY -->
+  <audio id="global-tts-audio" preload="none" playsinline></audio>
+
   <!-- GLOBAL TOAST / MESSAGE BOX (NO ALERT()) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- TOP NAVIGATION BAR -->
   <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
-    <div id="inapp-browser-banner" class="hidden bg-amber-100 border-b border-amber-300 px-3 py-2 text-center text-xs font-extrabold">
-      📱 Em đang mở trong Zalo/Messenger: Hãy bấm dấu <strong>⋮</strong> (hoặc <strong>...</strong>) góc trên phải → chọn <strong>Mở bằng trình duyệt (Chrome/Safari)</strong> để nghe &amp; nói rõ nhất!
-    </div>
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-2">
       <!-- Brand / School Logo -->
       <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="app.navigate('home')">
@@ -1349,15 +1349,6 @@
           localStorage.removeItem("tqd_bilingual_math_4_state_v2");
         } catch (e) {}
 
-        // Phát hiện nếu học sinh mở link trực tiếp bên trong Zalo / Facebook Messenger
-        try {
-          const ua = navigator.userAgent || "";
-          if (/Zalo|FBAN|FBAV|Messenger/i.test(ua)) {
-            const banner = document.getElementById("inapp-browser-banner");
-            if (banner) banner.classList.remove("hidden");
-          }
-        } catch (e) {}
-
         this.state = JSON.parse(JSON.stringify(defaultState));
         this.setupMobileAudioUnlock();
         this.updateNavbar();
@@ -1372,6 +1363,167 @@
             if (AudioCtx) {
               if (!this.audioCtx) this.audioCtx = new AudioCtx();
               if (this.audioCtx.state === "suspended") this.audioCtx.resume();
+            }
+            const audioEl = document.getElementById("global-tts-audio");
+            if (audioEl) {
+              audioEl.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+              audioEl.play().then(() => audioEl.pause()).catch(() => {});
+            }
+            if ("speechSynthesis" in window) {
+              window.speechSynthesis.getVoices();
+              const warmUtter = new SpeechSynthesisUtterance("");
+              warmUtter.volume = 0;
+              window.speechSynthesis.speak(warmUtter);
+            }
+            this.audioUnlocked = true;
+          } catch (e) {}
+        };
+        ["touchstart", "touchend", "click"].forEach(evt => {
+          document.addEventListener(evt, unlock, { passive: true });
+        });
+      },
+
+      async playZaloDirectMp3(cleanText, rate = 0.95) {
+        const audioEl = document.getElementById("global-tts-audio");
+        if (!audioEl) return;
+
+        const playUrl = (url) => {
+          return new Promise((resolve, reject) => {
+            audioEl.pause();
+            audioEl.crossOrigin = "anonymous";
+            audioEl.src = url;
+            audioEl.playbackRate = rate < 0.8 ? 0.78 : 1.0;
+            audioEl.onended = () => resolve(true);
+            audioEl.onerror = () => reject(new Error("Audio error"));
+            const p = audioEl.play();
+            if (p !== undefined) {
+              p.then(() => resolve(true)).catch(reject);
+            } else {
+              resolve(true);
+            }
+          });
+        };
+
+        const words = cleanText.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().split(/\s+/);
+        // Lớp 1: Nếu là 1 từ đơn tiếng Anh, lấy trực tiếp file MP3 chuẩn từ Oxford / DictionaryAPI (Zalo phát cực mượt)
+        if (words.length === 1 && words[0].length > 1) {
+          const w = words[0];
+          const oxfordUrl = `https://ssl.gstatic.com/dictionary/static/sounds/oxford/${w}--_us_1.mp3`;
+          try {
+            await playUrl(oxfordUrl);
+            return;
+          } catch (e) {}
+
+          try {
+            const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`);
+            if (resp.ok) {
+              const data = await resp.json();
+              const phonetics = (data[0] && data[0].phonetics) || [];
+              const mp3Obj = phonetics.find(p => p.audio && p.audio.endsWith(".mp3"));
+              if (mp3Obj && mp3Obj.audio) {
+                const fullAudioUrl = mp3Obj.audio.startsWith("//") ? "https:" + mp3Obj.audio : mp3Obj.audio;
+                await playUrl(fullAudioUrl);
+                return;
+              }
+            }
+          } catch (e) {}
+        }
+
+        // Lớp 2: Phát cụm từ / cả câu qua luồng MP3 TTS HTTPS (StreamElements & Google TTS client=tw-ob)
+        const encoded = encodeURIComponent(cleanText.slice(0, 180));
+        const ttsUrls = [
+          `https://api.streamelements.com/kappa/v2/speech?voice=Brian&text=${encoded}`,
+          `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encoded}`,
+          `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`
+        ];
+
+        for (const u of ttsUrls) {
+          try {
+            await playUrl(u);
+            return;
+          } catch (e) {}
+        }
+      },
+
+      speak(text, rate = 0.95) {
+        const cleanText = String(text || "").trim();
+        if (!cleanText) return;
+
+        // Mở khóa AudioContext ngay trong thao tác chạm
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!this.audioCtx) this.audioCtx = new AudioCtx();
+            if (this.audioCtx.state === "suspended") this.audioCtx.resume();
+          }
+        } catch (e) {}
+
+        const ua = navigator.userAgent || "";
+        const isInApp = /Zalo|FBAN|FBAV|Messenger/i.test(ua);
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+
+        // Nếu mở trực tiếp từ quét mã QR trên Zalo: chạy thẳng bộ phát MP3 HTTPS nội bộ, không bắt chuyển trình duyệt
+        if (isInApp) {
+          this.playZaloDirectMp3(cleanText, rate);
+          return;
+        }
+
+        // Trình duyệt chuẩn (Chrome, Safari, Edge)
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.lang = "en-US";
+            utter.rate = rate;
+            utter.pitch = 1.05;
+            utter.volume = 1.0;
+
+            const voices = window.speechSynthesis.getVoices();
+            if (voices && voices.length > 0) {
+              const enVoice =
+                voices.find(v => v.lang === "en-US" && !v.localService) ||
+                voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-us")) ||
+                voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+              if (enVoice) utter.voice = enVoice;
+            }
+
+            let started = false;
+            utter.onstart = () => { started = true; };
+            utter.onerror = () => {
+              if (!started) this.playZaloDirectMp3(cleanText, rate);
+            };
+
+            window.speechSynthesis.speak(utter);
+
+            if (isMobile) {
+              setTimeout(() => {
+                if (!started && !window.speechSynthesis.speaking) {
+                  this.playZaloDirectMp3(cleanText, rate);
+                }
+              }, 450);
+            }
+            return;
+          } catch (e) {}
+        }
+
+        this.playZaloDirectMp3(cleanText, rate);
+      },
+
+      setupMobileAudioUnlock() {
+        const unlock = () => {
+          if (this.audioUnlocked) return;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              if (!this.audioCtx) this.audioCtx = new AudioCtx();
+              if (this.audioCtx.state === "suspended") this.audioCtx.resume();
+            }
+            const audioEl = document.getElementById("global-tts-audio");
+            if (audioEl) {
+              audioEl.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+              audioEl.play().then(() => audioEl.pause()).catch(() => {});
             }
             if ("speechSynthesis" in window) {
               window.speechSynthesis.getVoices();
@@ -1388,27 +1540,40 @@
       },
 
       playOnlineTtsFallback(cleanText, rate = 0.95) {
-        try {
-          if (this.currentAudioEl) {
-            this.currentAudioEl.pause();
-            this.currentAudioEl = null;
+        const audioEl = document.getElementById("global-tts-audio");
+        if (!audioEl) return;
+
+        const encoded = encodeURIComponent(cleanText.slice(0, 180));
+        // Danh sách nguồn phát MP3 trực tiếp hoạt động tốt ngay cả trong Zalo WebView
+        const sources = [
+          `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`,
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en&q=${encoded}`
+        ];
+
+        let srcIdx = 0;
+        const tryPlayNext = () => {
+          if (srcIdx >= sources.length) {
+            this.toast("Em hãy tăng âm lượng điện thoại hoặc bấm dấu ⋮ góc trên phải → Mở bằng Chrome/Safari nhé!", "warning");
+            return;
           }
-          const q = encodeURIComponent(cleanText.slice(0, 180));
-          const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${q}`;
-          const audio = new Audio(url);
-          audio.playbackRate = rate < 0.8 ? 0.8 : 1.0;
-          this.currentAudioEl = audio;
-          audio.play().catch(() => {
-            this.toast("Trên điện thoại, em hãy bật tăng Âm lượng phương tiện hoặc mở link bằng Chrome/Safari nhé!", "warning");
-          });
-        } catch (e) {}
+          audioEl.pause();
+          audioEl.src = sources[srcIdx++];
+          audioEl.playbackRate = rate < 0.8 ? 0.78 : 1.0;
+          audioEl.onerror = tryPlayNext;
+          const p = audioEl.play();
+          if (p !== undefined) {
+            p.catch(tryPlayNext);
+          }
+        };
+
+        tryPlayNext();
       },
 
       speak(text, rate = 0.95) {
         const cleanText = String(text || "").trim();
         if (!cleanText) return;
 
-        // 1. Đánh thức AudioContext cho iOS/Android
+        // 1. Đánh thức AudioContext
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) {
@@ -1417,9 +1582,17 @@
           }
         } catch (e) {}
 
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const ua = navigator.userAgent || "";
+        const isInApp = /Zalo|FBAN|FBAV|Messenger/i.test(ua);
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
 
-        // 2. Sử dụng Web Speech API đồng bộ trực tiếp trong sự kiện chạm của người dùng
+        // Nếu đang mở trong Zalo / Messenger: phát trực tiếp luồng MP3 qua thẻ <audio> cố định (Zalo chặn speechSynthesis)
+        if (isInApp) {
+          this.playOnlineTtsFallback(cleanText, rate);
+          return;
+        }
+
+        // 2. Sử dụng Web Speech API đồng bộ trên trình duyệt chuẩn (Chrome, Safari, Edge)
         if ("speechSynthesis" in window) {
           try {
             window.speechSynthesis.cancel();
@@ -1448,19 +1621,18 @@
 
             window.speechSynthesis.speak(utter);
 
-            // Dự phòng cho trình duyệt Android / Zalo không kích hoạt onstart sau 650ms
             if (isMobile) {
               setTimeout(() => {
                 if (!started && !window.speechSynthesis.speaking) {
                   this.playOnlineTtsFallback(cleanText, rate);
                 }
-              }, 650);
+              }, 550);
             }
             return;
           } catch (e) {}
         }
 
-        // 3. Fallback trực tiếp nếu thiết bị không hỗ trợ SpeechSynthesis
+        // 3. Fallback trực tiếp
         this.playOnlineTtsFallback(cleanText, rate);
       },
 
