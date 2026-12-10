@@ -1,1096 +1,390 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Toán Học Song Ngữ 4 — Game &amp; Kết Nối Tri Thức (TH Trần Quang Diệu)</title>
-<style>
-  :root {
-    --bg1: #f3f0ff;
-    --bg2: #e4f1ff;
-    --card: #ffffff;
-    --primary: #5b46e8;
-    --primary-dark: #4330c9;
-    --primary-soft: #ede9fe;
-    --blue: #2563eb;
-    --blue-soft: #e0f2fe;
-    --text: #1e293b;
-    --muted: #526071;
-    --ok: #15803d;
-    --ok-bg: #dcfce7;
-    --err: #b91c1c;
-    --err-bg: #fee2e2;
-    --border: #ddd6fe;
-    --shadow: 0 10px 26px rgba(67, 48, 201, 0.08);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: "Segoe UI", Roboto, Arial, sans-serif;
-    background: linear-gradient(135deg, var(--bg1), var(--bg2));
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.55;
-    padding: 16px;
-  }
-  .container { max-width: 1140px; margin: 0 auto; }
-  .hidden { display: none !important; }
-
-  /* TẦNG 1: CHÀO HỎI */
-  .welcome-wrap {
-    max-width: 600px;
-    margin: 48px auto;
-    background: var(--card);
-    border: 2px solid var(--border);
-    border-radius: 24px;
-    padding: 32px 28px;
-    box-shadow: var(--shadow);
-    text-align: center;
-  }
-  .badge {
-    display: inline-block;
-    background: var(--primary-soft);
-    color: var(--primary);
-    font-weight: 700;
-    font-size: 0.86rem;
-    padding: 6px 14px;
-    border-radius: 999px;
-    margin-bottom: 12px;
-  }
-  .welcome-wrap h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 8px; }
-  .welcome-wrap p { color: var(--muted); margin-bottom: 20px; }
-  .welcome-box {
-    text-align: left;
-    background: #faf9ff;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 20px;
-  }
-  .f-group { margin-bottom: 14px; }
-  .f-group label { display: block; font-weight: 700; margin-bottom: 6px; }
-  input[type="text"], select {
-    width: 100%;
-    padding: 10px 13px;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 11px;
-    font-size: 0.98rem;
-    background: #fff;
-  }
-
-  button {
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: 700;
-    border: none;
-    border-radius: 11px;
-    padding: 10px 16px;
-    cursor: pointer;
-    transition: transform 0.08s ease, background 0.15s ease;
-  }
-  button:active { transform: scale(0.98); }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-soft { background: var(--primary-soft); color: var(--primary); }
-  .btn-ok { background: var(--ok); color: #fff; }
-  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
-
-  /* TẦNG 2: GIAO DIỆN LỚN */
-  .banner {
-    background: linear-gradient(120deg, #5b46e8, #2563eb);
-    color: #fff;
-    padding: 20px 24px;
-    border-radius: 20px;
-    margin-bottom: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    box-shadow: var(--shadow);
-  }
-  .banner h1 { font-size: 1.5rem; margin-bottom: 4px; }
-  .banner p { opacity: 0.95; font-size: 0.94rem; }
-  .user-pill {
-    background: rgba(255, 255, 255, 0.18);
-    padding: 8px 14px;
-    border-radius: 12px;
-    font-weight: 700;
-  }
-  .big-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-  .big-card {
-    background: var(--card);
-    border: 2px solid var(--border);
-    border-radius: 20px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-shadow: 0 6px 16px rgba(30, 41, 59, 0.05);
-  }
-  .big-card.active { border-color: var(--primary); background: #fcfbff; }
-  .big-card h2 { color: var(--primary); font-size: 1.2rem; margin: 8px 0; }
-  .big-card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 14px; }
-
-  /* TẦNG 3: GIAO DIỆN NHỎ */
-  .sub-panel {
-    background: var(--card);
-    border: 1.5px solid var(--border);
-    border-radius: 20px;
-    padding: 22px;
-    box-shadow: var(--shadow);
-    margin-bottom: 22px;
-  }
-  .sub-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1.5px solid #eef2ff;
-    margin-bottom: 16px;
-  }
-  .sub-top h2 { color: var(--primary); font-size: 1.25rem; }
-  .mini-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .mini-btn {
-    background: #f8f7ff;
-    border: 1.5px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-    text-align: left;
-    color: var(--text);
-  }
-  .mini-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .mini-btn.selected small { color: #e0e7ff; }
-  .mini-btn small { display: block; color: var(--muted); font-weight: 500; margin-top: 4px; }
-
-  .step-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 12px 0 16px;
-    padding: 10px;
-    background: #f1f5f9;
-    border-radius: 14px;
-  }
-  .step-btn {
-    background: #fff;
-    color: var(--text);
-    border: 1px solid #cbd5e1;
-    padding: 8px 12px;
-    font-size: 0.88rem;
-  }
-  .step-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-  .game-hud {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    background: #eef2ff;
-    padding: 10px 14px;
-    border-radius: 12px;
-    margin-bottom: 14px;
-    font-weight: 700;
-    color: var(--primary);
-  }
-
-  /* GAME NỐI TỪ VỰNG */
-  .match-board {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 12px 0;
-  }
-  .match-col { display: flex; flex-direction: column; gap: 8px; }
-  .match-tile {
-    background: #fff;
-    border: 1.5px solid #cbd5e1;
-    color: var(--text);
-    padding: 10px 12px;
-    border-radius: 11px;
-    text-align: left;
-    font-weight: 600;
-  }
-  .match-tile.picked { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
-  .match-tile.matched { border-color: #86efac; background: var(--ok-bg); color: var(--ok); cursor: default; }
-  .match-tile.wrong-flash { border-color: #fca5a5; background: var(--err-bg); color: var(--err); }
-
-  .q-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 13px;
-    padding: 14px;
-    margin-bottom: 12px;
-    background: #fafaff;
-  }
-  .q-title { font-weight: 700; margin-bottom: 8px; }
-  .opts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .opt-lbl {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 11px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    background: #fff;
-    cursor: pointer;
-  }
-  .fb { margin-top: 9px; padding: 10px 13px; border-radius: 10px; font-size: 0.93rem; }
-  .fb.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
-  .fb.err { background: var(--err-bg); color: var(--err); border: 1px solid #fca5a5; }
-
-  .vocab-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-    gap: 9px;
-    margin: 10px 0;
-  }
-  .vocab-item {
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 9px 11px;
-    background: #fcfbff;
-  }
-  .vocab-item strong { color: var(--primary); display: block; }
-  .vocab-item span { font-size: 0.88rem; color: var(--muted); display: block; }
-  .cite { font-size: 0.85rem; color: var(--muted); font-style: italic; margin: 4px 0 8px; }
-  .box-note {
-    background: #eef2ff;
-    border-left: 4px solid var(--primary);
-    padding: 12px 15px;
-    border-radius: 10px;
-    margin-top: 12px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toán Học Song Ngữ 4 - Trường Tiểu Học Trần Quang Diệu</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      color: #1e293b;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    /* Thống nhất 1 màu chữ chuẩn mực #1e293b trên toàn bộ giao diện văn bản */
+    .uniform-ink,
+    .uniform-ink h1,
+    .uniform-ink h2,
+    .uniform-ink h3,
+    .uniform-ink h4,
+    .uniform-ink p,
+    .uniform-ink span:not(.keep-badge),
+    .uniform-ink div:not(.keep-badge),
+    .uniform-ink label,
+    .uniform-ink td,
+    .uniform-ink th {
+      color: #1e293b !important;
+    }
+    /* Giữ chữ trắng cho các nút bấm nền đậm */
+    .btn-dark-ink,
+    .btn-dark-ink span {
+      color: #ffffff !important;
+    }
+    /* Thẻ bo tròn lớn & nút bấm nổi 3D thân thiện với học sinh lớp 4 */
+    .kid-card {
+      background: #ffffff;
+      border-radius: 28px;
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 6px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+    }
+    .kid-btn {
+      border-radius: 20px;
+      border-bottom-width: 4px;
+      transition: all 0.15s ease;
+    }
+    .kid-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    /* 3D Flip Card for Memory Game */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Gentle float animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+    /* Print styles for SKKN Report */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
 </head>
-<body>
-<div class="container">
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-slate-900 uniform-ink">
 
-  <!-- TẦNG 1: CHÀO HỎI -->
-  <section id="welcomeScreen" class="welcome-wrap">
-    <div class="badge">Trường Tiểu học Trần Quang Diệu • Sáng kiến cấp Quốc gia</div>
-    <h1>Xin chào!</h1>
-    <p>Chào mừng bạn đến với hệ thống Game &amp; Học tập <b>Toán Học Song Ngữ 4</b> (Sách <i>Kết nối tri thức với cuộc sống</i>).</p>
-    <div class="welcome-box">
-      <div class="f-group">
-        <label for="stName">Bạn tên gì?</label>
-        <input id="stName" type="text" placeholder="Nhập họ và tên của bạn..." />
+  <!-- GLOBAL TOAST / MESSAGE BOX (NO ALERT()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / School Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
+        <div class="w-11 h-11 rounded-2xl bg-sky-500 border-b-4 border-sky-700 flex items-center justify-center shadow-sm shrink-0">
+          <!-- Friendly Owl Mascot Icon -->
+          <svg class="w-7 h-7 text-white" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="34" r="22" fill="#FEF3C7" stroke="#1E293B" stroke-width="3.5"/>
+            <circle cx="24" cy="30" r="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="40" cy="30" r="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+            <circle cx="24" cy="30" r="3" fill="#1E293B"/>
+            <circle cx="40" cy="30" r="3" fill="#1E293B"/>
+            <polygon points="32,35 28,41 36,41" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm sm:text-base tracking-tight uppercase">TOÁN HỌC SONG NGỮ 4</span>
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 border border-sky-300 uppercase">CLIL • TRẦN QUANG DIỆU</span>
+          </div>
+          <p class="text-xs font-medium">Trường Tiểu học Trần Quang Diệu • Ngũ Hành Sơn, Đà Nẵng</p>
+        </div>
       </div>
-      <div class="f-group">
-        <label for="stClass">Bạn là học sinh lớp nào?</label>
-        <select id="stClass">
-          <option value="4/1">Lớp 4/1</option>
-          <option value="4/7">Lớp 4/7</option>
-        </select>
+
+      <!-- Navigation Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Student Badge if logged in -->
+        <div id="nav-student-badge" class="hidden items-center gap-2 bg-sky-50 border-2 border-sky-200 px-3 py-1.5 rounded-2xl">
+          <div class="w-7 h-7 rounded-xl bg-sky-600 btn-dark-ink font-bold text-xs flex items-center justify-center" id="nav-student-avatar">HS</div>
+          <div class="hidden sm:block text-left leading-none">
+            <div class="text-xs font-extrabold" id="nav-student-name">Học sinh</div>
+            <div class="text-[11px] font-semibold mt-0.5" id="nav-student-class">Lớp 4</div>
+          </div>
+          <div class="ml-1 px-2.5 py-0.5 rounded-xl bg-amber-200 border border-amber-400 font-extrabold text-xs flex items-center gap-1" title="Điểm tích lũy">
+            <span>★</span><span id="nav-student-stars">0</span>
+          </div>
+        </div>
+
+        <!-- Quick Nav Buttons -->
+        <button onclick="app.navigate('dashboard')" id="btn-nav-learning" class="hidden px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-sky-100 hover:bg-sky-200 border-b-4 border-sky-300 transition uppercase">
+          🗺️ Bản đồ học
+        </button>
+
+        <button onclick="app.openTeacherModal()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-slate-900 hover:bg-slate-800 border-b-4 border-slate-700 btn-dark-ink transition flex items-center gap-1.5 shadow-sm uppercase">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span>Góc Giáo Viên</span>
+        </button>
       </div>
-      <button class="btn-primary" style="width:100%;" onclick="enterApp()">Bắt đầu vào giao diện chính</button>
     </div>
-  </section>
+  </header>
 
-  <!-- TẦNG 2: GIAO DIỆN LỚN -->
-  <section id="mainDashboard" class="hidden">
-    <div class="banner">
+  <!-- MAIN CONTENT AREA -->
+  <main id="app-root" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <div>
-        <h1>Toán Học Song Ngữ 4 — Kết Nối Tri Thức</h1>
-        <p>Trường Tiểu học Trần Quang Diệu • Học &amp; Chơi Song Ngữ Lớp 4/1 &amp; 4/7</p>
+        <span class="font-bold uppercase">ĐỀ TÀI SKKN:</span> Ứng dụng phương pháp tích hợp ngôn ngữ (CLIL) vào giảng dạy môn Toán lớp 4 nhằm phát triển năng lực song ngữ cho học sinh tiểu học.
       </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <div class="user-pill" id="userBadge"></div>
-        <button class="btn-soft" style="padding:7px 12px;font-size:0.86rem;" onclick="changeUser()">Đổi tên / Lớp</button>
+      <div class="text-center sm:text-right shrink-0">
+        Tác giả: <span class="font-bold">Cô Lê Thị Hải Vân & Cô Vũ Thị Khánh Hội</span> • Trường TH Trần Quang Diệu (2026–2027)
       </div>
     </div>
+  </footer>
 
-    <div class="big-grid">
-      <div class="big-card" id="bigCard1">
-        <div>
-          <span class="badge">1. Game Khảo sát &amp; Kiểm tra 4 kỹ năng</span>
-          <h2>Khảo sát &amp; 2 Game Kiểm tra (26 câu)</h2>
-          <p>Chứng minh giỏi tiếng Anh phổ thông, câu hỏi đơn giản, dịch hai chiều &amp; hình đơn giản nhưng thiếu thuật ngữ +, −, ×, ÷ và Toán 1–3; kèm 2 game kiểm tra Nghe–Nói–Đọc–Viết 26 câu có lời giải chi tiết.</p>
-        </div>
-        <button class="btn-primary" onclick="openBigPanel('panelSurvey', 'bigCard1')">Kích chọn mở khu vực này</button>
+  <!-- TEACHER LOGIN MODAL -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+      <button onclick="app.closeTeacherModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold">✕</button>
+      <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
       </div>
-
-      <div class="big-card" id="bigCard2">
-        <div>
-          <span class="badge">2. Ngôi nhà tri thức (Kết nối tri thức)</span>
-          <h2>Chủ đề Toán 4 dạng Game &amp; Luyện nói</h2>
-          <p>30 từ vựng -> Game thuộc từ vựng -> Game thực hành dịch (10 câu) -> Game trải nghiệm đề 3 mức độ (trích dẫn ASMO/Quốc tế) + Luyện nói &amp; ghi âm nhiều câu/cụm/đề.</p>
-        </div>
-        <button class="btn-blue" onclick="openBigPanel('panelHouse', 'bigCard2')">Kích chọn mở Ngôi nhà tri thức</button>
+      <h3 class="text-xl font-extrabold uppercase">GÓC PHÂN TÍCH & THỐNG KÊ SKKN</h3>
+      <p class="text-sm mt-1">Dành cho Giáo viên (Cô Lê Thị Hải Vân & Cô Vũ Thị Khánh Hội) xem biểu đồ đối chứng và thống kê theo lớp.</p>
+      <div class="mt-5">
+        <label class="block text-xs font-bold uppercase tracking-wider mb-1.5">MẬT KHẨU QUẢN TRỊ (MẶC ĐỊNH: 1234)</label>
+        <input type="password" id="teacher-pass-input" value="1234" placeholder="Nhập mã 1234..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-800 font-semibold" />
       </div>
-
-      <div class="big-card" id="bigCard3">
-        <div>
-          <span class="badge">3. Game Kiểm tra cuối quá trình</span>
-          <h2>4 Đề trải nghiệm chứng minh tiến bộ</h2>
-          <p>4 đề dạng game đối chiếu khó khăn ban đầu và kết quả hiện tại, tự động hiện lời giải chi tiết khi học sinh làm sai.</p>
-        </div>
-        <button class="btn-ok" onclick="openBigPanel('panelFinal', 'bigCard3')">Kích chọn mở 4 Đề trải nghiệm</button>
-      </div>
-    </div>
-
-    <!-- TẦNG 3: GIAO DIỆN NHỎ 1 (KHẢO SÁT & 2 BÀI KIỂM TRA 26 CÂU) -->
-    <div id="panelSurvey" class="sub-panel hidden">
-      <div class="sub-top">
-        <h2>Giao diện nhỏ: Game Khảo sát &amp; 2 Bài kiểm tra 4 kỹ năng</h2>
-        <button class="btn-outline" onclick="closeAllSub()">Thu gọn</button>
-      </div>
-      <div class="mini-grid">
-        <button class="mini-btn" id="mBtnDiag" onclick="showSurveyMini('mDiag', 'mBtnDiag')">
-          <b>Game Khảo sát thực trạng (12 câu)</b>
-          <small>Tính điểm &amp; chứng minh tiếng Anh phổ thông khá tốt nhưng ít thuật ngữ Toán 1–3</small>
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+        <button onclick="app.verifyTeacher()" class="flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 btn-dark-ink font-bold text-sm shadow-md transition uppercase">
+          MỞ BẢNG THỐNG KÊ
         </button>
-        <button class="mini-btn" id="mBtnP0" onclick="showSurveyMini('mP0', 'mBtnP0')">
-          <b>Game Kiểm tra 4 kỹ năng — Đề 1 (26 câu)</b>
-          <small>Nghe – Nói – Đọc – Viết • Có lời giải chi tiết khi sai</small>
-        </button>
-        <button class="mini-btn" id="mBtnP1" onclick="showSurveyMini('mP1', 'mBtnP1')">
-          <b>Game Kiểm tra 4 kỹ năng — Đề 2 (26 câu)</b>
-          <small>Nghe – Nói – Đọc – Viết • Có lời giải chi tiết khi sai</small>
+        <button onclick="app.closeTeacherModal()" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm transition uppercase">
+          ĐÓNG
         </button>
       </div>
-
-      <div id="mDiag" class="hidden">
-        <div class="game-hud" id="hudDiag">Điểm khảo sát: 0 | Đã trả lời: 0/12</div>
-        <div id="diagList"></div>
-        <button class="btn-primary" onclick="scoreDiagnostic()">Chấm &amp; Xuất minh chứng khảo sát</button>
-        <div id="diagSummary"></div>
-      </div>
-
-      <div id="mP0" class="hidden">
-        <div class="game-hud" id="hudP0">Game Kiểm tra 4 kỹ năng — Đề 1 (26 câu)</div>
-        <div id="pList0"></div>
-        <button class="btn-blue" onclick="scorePlacement(0)">Chấm Đề 1 &amp; Xem lời giải chi tiết</button>
-        <div id="pSummary0"></div>
-      </div>
-
-      <div id="mP1" class="hidden">
-        <div class="game-hud" id="hudP1">Game Kiểm tra 4 kỹ năng — Đề 2 (26 câu)</div>
-        <div id="pList1"></div>
-        <button class="btn-blue" onclick="scorePlacement(1)">Chấm Đề 2 &amp; Xem lời giải chi tiết</button>
-        <div id="pSummary1"></div>
-      </div>
     </div>
+  </div>
 
-    <!-- TẦNG 3: GIAO DIỆN NHỎ 2 (NGÔI NHÀ TRI THỨC) -->
-    <div id="panelHouse" class="sub-panel hidden">
-      <div class="sub-top">
-        <h2>Giao diện nhỏ: Ngôi nhà tri thức — Sách Toán 4 Kết nối tri thức</h2>
-        <button class="btn-outline" onclick="closeAllSub()">Thu gọn</button>
-      </div>
-      <p style="color:var(--muted);margin-bottom:10px;">Kích chọn chủ đề Toán lớp 4 (Kết nối tri thức):</p>
-      <div class="mini-grid" id="topicCardsGrid"></div>
+  <!-- APPLICATION SCRIPT & COMPLETE DATASET -->
+  <script>
+    /*************************************************************************
+     * 1. COMPLETE BILINGUAL MATH GRADE 4 DATASET
+     * - Diagnostic Survey: 10 General English (BICS) + 10 Math English (CALP)
+     * - 4 Core Topics x 30 Vocabulary Words = 120 Illustrated Terms
+     * - 4 Core Topics x 15 Exercises (5 Foundation, 5 Intermediate, 5 Advanced) = 60 Problems with Detailed Bilingual Solutions
+     * - 4 Core Topics x 10 Mastery Quiz Questions = 40 Questions
+     * - 4 Comprehensive Practice Tests x 10 Questions = 40 Questions
+     *************************************************************************/
 
-      <div id="topicWorkspace" class="hidden">
-        <div class="box-note" id="topicHeaderBox" style="margin-bottom:12px;"></div>
-        <div class="step-tabs">
-          <button class="step-btn" id="sTab0" onclick="openTopicStep(0)">1. Cung cấp 30 từ vựng</button>
-          <button class="step-btn" id="sTab1" onclick="openTopicStep(1)">2. Game luyện thuộc từ vựng</button>
-          <button class="step-btn" id="sTab2" onclick="openTopicStep(2)">3. Game thực hành dịch (10 câu)</button>
-          <button class="step-btn" id="sTab3" onclick="openTopicStep(3)">4. Game trải nghiệm đề (3 mức độ)</button>
-          <button class="step-btn" id="sTab4" onclick="openTopicStep(4)">5. Luyện nói &amp; Ghi âm (nhiều câu/cụm/đề)</button>
-        </div>
-        <div id="topicStepBody"></div>
-      </div>
-    </div>
-
-    <!-- TẦNG 3: GIAO DIỆN NHỎ 3 (4 ĐỀ KẾT THÚC QUÁ TRÌNH) -->
-    <div id="panelFinal" class="sub-panel hidden">
-      <div class="sub-top">
-        <h2>Giao diện nhỏ: 4 Đề trải nghiệm kết thúc quá trình (Dạng Game)</h2>
-        <button class="btn-outline" onclick="closeAllSub()">Thu gọn</button>
-      </div>
-      <div class="mini-grid" id="finalCardsGrid"></div>
-      <div id="finalWorkspace" class="hidden">
-        <div class="game-hud" id="finalHud">Đang chọn đề trải nghiệm</div>
-        <div id="finalQuestionsBox"></div>
-        <button class="btn-ok" onclick="scoreFinalGame()">Nộp Game Đề trải nghiệm &amp; Xem lời giải</button>
-        <div id="finalSummaryBox"></div>
-      </div>
-    </div>
-
-  </section>
-</div>
-
-<script>
-// ================= CHÀO HỎI & ĐIỀU HƯỚNG =================
-function enterApp() {
-  const name = document.getElementById("stName").value.trim();
-  const cls = document.getElementById("stClass").value;
-  if (!name) {
-    alert("Bạn hãy nhập tên trước khi vào nhé!");
-    document.getElementById("stName").focus();
-    return;
-  }
-  localStorage.setItem("toan4_game_user", JSON.stringify({ name, cls }));
-  showMainDashboard(name, cls);
-}
-
-function showMainDashboard(name, cls) {
-  document.getElementById("welcomeScreen").classList.add("hidden");
-  document.getElementById("mainDashboard").classList.remove("hidden");
-  document.getElementById("userBadge").textContent = `Xin chào ${name} • Lớp ${cls}`;
-}
-
-function changeUser() {
-  document.getElementById("mainDashboard").classList.add("hidden");
-  document.getElementById("welcomeScreen").classList.remove("hidden");
-}
-
-function openBigPanel(panelId, cardId) {
-  ["panelSurvey", "panelHouse", "panelFinal"].forEach(id => document.getElementById(id).classList.add("hidden"));
-  ["bigCard1", "bigCard2", "bigCard3"].forEach(id => document.getElementById(id).classList.remove("active"));
-  document.getElementById(panelId).classList.remove("hidden");
-  document.getElementById(cardId).classList.add("active");
-}
-
-function closeAllSub() {
-  ["panelSurvey", "panelHouse", "panelFinal"].forEach(id => document.getElementById(id).classList.add("hidden"));
-  ["bigCard1", "bigCard2", "bigCard3"].forEach(id => document.getElementById(id).classList.remove("active"));
-}
-
-// ================= PHẦN 1A: GAME KHẢO SÁT =================
-const diagItems = [
-  { id: "dg1", t: "gen", q: "[Câu hỏi đơn giản] 'What is your favorite food?' — Nghĩa của câu là:", opts: ["Món ăn yêu thích của bạn là gì?", "Bạn có bao nhiêu thước kẻ?", "Hôm nay là thứ mấy?", "Bạn học lớp nào?"], ans: 0, exp: "Giải thích: 'What is your favorite food?' = Món ăn yêu thích của bạn là gì?" },
-  { id: "dg2", t: "gen", q: "[Trả lời câu hỏi đơn giản] 'Can you draw a picture?' -> 'Yes, I ___.'", opts: ["can", "do", "am", "have"], ans: 0, exp: "Giải thích: Câu hỏi 'Can you...?' trả lời là 'Yes, I can.'." },
-  { id: "dg3", t: "gen", q: "[Dịch Anh–Việt] 'She reads books in the library every afternoon.'", opts: ["Cô ấy đọc sách ở thư viện vào mỗi buổi chiều.", "Cô ấy tính toán ở sân trường vào buổi sáng.", "Cô ấy vẽ hình tròn trên bảng.", "Cô ấy viết chữ số vào vở."], ans: 0, exp: "Giải thích: 'reads books' = đọc sách, 'in the library' = ở thư viện, 'every afternoon' = mỗi buổi chiều." },
-  { id: "dg4", t: "gen", q: "[Dịch Việt–Anh] 'Chúng tôi học cùng nhau ở trường.'", opts: ["We study together at school.", "We add numbers at home.", "We draw angles at night.", "We buy apples in the shop."], ans: 0, exp: "Giải thích: 'study together' = học cùng nhau, 'at school' = ở trường." },
-  { id: "dg5", t: "shp", q: "[Hình đơn giản] 'circle' là hình gì?", opts: ["Hình tròn", "Hình thoi", "Hình bình hành", "Hình lăng trụ"], ans: 0, exp: "Giải thích: 'circle' = hình tròn (học sinh thường biết rõ từ này)." },
-  { id: "dg6", t: "shp", q: "[Hình đơn giản] 'rectangle' là hình gì?", opts: ["Hình chữ nhật", "Hình ngũ giác", "Hình trụ", "Hình nón"], ans: 0, exp: "Giải thích: 'rectangle' = hình chữ nhật." },
-  { id: "dg7", t: "mth", q: "[Thuật ngữ cộng Toán 1–3] 'sum' và 'addition' nghĩa là:", opts: ["Tổng và phép cộng", "Hiệu và phép trừ", "Tích và phép nhân", "Thương và phép chia"], ans: 0, exp: "Giải thích: 'sum' = tổng, 'addition' = phép cộng." },
-  { id: "dg8", t: "mth", q: "[Thuật ngữ trừ Toán 1–3] 'difference' là kết quả của phép tính nào?", opts: ["Phép trừ (Hiệu)", "Phép cộng (Tổng)", "Phép nhân (Tích)", "Phép chia (Thương)"], ans: 0, exp: "Giải thích: 'difference' = hiệu (kết quả phép trừ)." },
-  { id: "dg9", t: "mth", q: "[Thuật ngữ nhân Toán 1–3] 'product' là kết quả của phép tính nào?", opts: ["Phép nhân (Tích)", "Phép chia (Thương)", "Phép cộng (Tổng)", "Phép trừ (Hiệu)"], ans: 0, exp: "Giải thích: 'product' = tích (kết quả phép nhân)." },
-  { id: "dg10", t: "mth", q: "[Thuật ngữ chia Toán 1–3] 'quotient' là kết quả của phép tính nào?", opts: ["Phép chia (Thương)", "Phép cộng (Tổng)", "Phép trừ (Hiệu)", "Phép nhân (Tích)"], ans: 0, exp: "Giải thích: 'quotient' = thương (kết quả phép chia)." },
-  { id: "dg11", t: "mth", q: "[Toán 1–3] 'odd number' nghĩa là gì?", opts: ["Số lẻ", "Số chẵn", "Số tròn chục", "Phân số"], ans: 0, exp: "Giải thích: 'odd number' = số lẻ (1, 3, 5, 7...)." },
-  { id: "dg12", t: "mth", q: "[Toán 1–3] 'subtract 12 from 35' nghĩa là:", opts: ["Lấy 35 trừ đi 12", "Lấy 12 trừ đi 35", "Lấy 35 cộng 12", "Lấy 35 chia 12"], ans: 0, exp: "Giải thích: 'subtract A from B' = B - A (35 - 12 = 23)." }
-];
-
-let diagScore = 0;
-
-function showSurveyMini(subId, btnId) {
-  ["mDiag", "mP0", "mP1"].forEach(id => document.getElementById(id).classList.add("hidden"));
-  ["mBtnDiag", "mBtnP0", "mBtnP1"].forEach(id => document.getElementById(id).classList.remove("selected"));
-  document.getElementById(subId).classList.remove("hidden");
-  document.getElementById(btnId).classList.add("selected");
-}
-
-function renderDiagnostic() {
-  document.getElementById("diagList").innerHTML = diagItems.map((d, i) => `
-    <div class="q-card">
-      <div class="q-title">Câu ${i + 1}/12. ${d.q}</div>
-      <div class="opts">
-        ${d.opts.map((o, idx) => `<label class="opt-lbl"><input type="radio" name="${d.id}" value="${idx}" onchange="liveDiagHud()" /> ${o}</label>`).join("")}
-      </div>
-      <div id="dfb_${d.id}"></div>
-    </div>
-  `).join("");
-}
-
-function liveDiagHud() {
-  const done = diagItems.filter(d => document.querySelector(`input[name="${d.id}"]:checked`)).length;
-  document.getElementById("hudDiag").textContent = `Điểm khảo sát: ${diagScore} | Đã chọn: ${done}/12`;
-}
-
-function scoreDiagnostic() {
-  const st = { gen: [0, 0], shp: [0, 0], mth: [0, 0] };
-  diagScore = 0;
-  diagItems.forEach(d => {
-    st[d.t][1]++;
-    const sel = document.querySelector(`input[name="${d.id}"]:checked`);
-    const v = sel ? Number(sel.value) : -1;
-    const fb = document.getElementById("dfb_" + d.id);
-    if (v === d.ans) {
-      st[d.t][0]++;
-      diagScore += 10;
-      fb.className = "fb ok";
-      fb.innerHTML = "+10 điểm! Đúng. " + d.exp;
-    } else {
-      fb.className = "fb err";
-      fb.innerHTML = "Chưa đúng. Đáp án đúng: <b>" + d.opts[d.ans] + "</b>. " + d.exp;
-    }
-  });
-  liveDiagHud();
-  document.getElementById("diagSummary").innerHTML = `
-    <div class="box-note">
-      <b>Minh chứng khảo sát lớp 4/1 &amp; 4/7 (Tổng điểm: ${diagScore}/120):</b><br/>
-      • Tiếng Anh phổ thông (hỏi đáp, dịch hai chiều): <b>${st.gen[0]}/${st.gen[1]}</b><br/>
-      • Từ vựng hình đơn giản: <b>${st.shp[0]}/${st.shp[1]}</b><br/>
-      • Thuật ngữ +, −, ×, ÷ &amp; Toán 1–3: <b>${st.mth[0]}/${st.mth[1]}</b><br/>
-      <i>Chứng minh: Học sinh có năng lực tiếng Anh phổ thông &amp; hình đơn giản khá tốt nhưng còn ít thuật ngữ toán học.</i>
-    </div>
-  `;
-}
-
-// ================= PHẦN 1B: 2 GAME KIỂM TRA 4 KỸ NĂNG (26 CÂU/BÀI) =================
-function buildPlacement26(idx) {
-  const list = [
-    { sk: "Nghe (Listening)", spk: "Add fifteen and ten.", q: "Nghe và chọn phép tính đúng:", opts: ["15 + 10 = 25", "15 - 10 = 5", "15 × 10 = 150", "15 : 10 = 1.5"], ans: 0, exp: "Giải thích: 'Add 15 and 10' = 15 + 10 = 25." },
-    { sk: "Nghe (Listening)", spk: "Subtract eight from thirty.", q: "Nghe và chọn kết quả đúng:", opts: ["22", "38", "-22", "240"], ans: 0, exp: "Giải thích: 'Subtract 8 from 30' = 30 - 8 = 22." },
-    { sk: "Nghe (Listening)", spk: "Multiply seven by six.", q: "Nghe và chọn phép tính đúng:", opts: ["7 × 6 = 42", "7 + 6 = 13", "7 - 6 = 1", "42 : 6 = 7"], ans: 0, exp: "Giải thích: 'Multiply 7 by 6' = 7 × 6 = 42." },
-    { sk: "Nghe (Listening)", spk: "Divide forty-eight by six.", q: "Nghe và chọn thương đúng:", opts: ["8", "42", "54", "288"], ans: 0, exp: "Giải thích: 'Divide 48 by 6' = 48 : 6 = 8." },
-    { sk: "Nghe (Listening)", spk: "A circle has no corners.", q: "Nghe và chọn nghĩa tiếng Việt đúng:", opts: ["Hình tròn không có góc", "Hình vuông có bốn góc", "Hình tam giác có ba góc", "Hình chữ nhật có hai góc"], ans: 0, exp: "Giải thích: 'circle' = hình tròn, 'no corners' = không có góc." },
-    { sk: "Nghe (Listening)", spk: "The sum of twelve and thirteen is twenty-five.", q: "Nghe và chọn đáp án đúng:", opts: ["25", "1", "156", "24"], ans: 0, exp: "Giải thích: 'sum' = tổng của 12 và 13 = 25." },
-    { sk: "Nói (Speaking)", spk: "Sixteen plus four equals twenty.", q: "Nghe câu mẫu và chọn cách đọc đúng cho 16 + 4 = 20:", opts: ["Sixteen plus four equals twenty.", "Sixteen minus four equals twenty.", "Sixteen times four equals twenty.", "Sixteen divided by four equals twenty."], ans: 0, exp: "Giải thích: '+' đọc là 'plus', '=' đọc là 'equals'." },
-    { sk: "Nói (Speaking)", spk: "What is the difference between fifty and twenty?", q: "Hỏi 'Hiệu của 50 và 20 là bao nhiêu?' bằng tiếng Anh:", opts: ["What is the difference between fifty and twenty?", "What is the sum of fifty and twenty?", "How many triangles are there?", "What color is the square?"], ans: 0, exp: "Giải thích: 'difference' là hiệu (phép trừ)." },
-    { sk: "Nói (Speaking)", spk: "Twenty-eight divided by four equals seven.", q: "Đọc đúng phép chia 28 : 4 = 7:", opts: ["Twenty-eight divided by four equals seven.", "Twenty-eight times four equals seven.", "Twenty-eight plus four equals seven.", "Twenty-eight minus four equals seven."], ans: 0, exp: "Giải thích: ':' đọc là 'divided by'." },
-    { sk: "Nói (Speaking)", spk: "Nineteen is an odd number.", q: "Nói tiếng Anh: '19 là một số lẻ.'", opts: ["Nineteen is an odd number.", "Nineteen is an even number.", "Nineteen is a circle.", "Nineteen is a rectangle."], ans: 0, exp: "Giải thích: 'odd number' = số lẻ." },
-    { sk: "Nói (Speaking)", spk: "The product of eight and nine is seventy-two.", q: "Nói: 'Tích của 8 và 9 là 72.'", opts: ["The product of eight and nine is seventy-two.", "The sum of eight and nine is seventy-two.", "Eight minus nine is seventy-two.", "Eight divided by nine is seventy-two."], ans: 0, exp: "Giải thích: 'product' = tích (8 × 9 = 72)." },
-    { sk: "Nói (Speaking)", spk: "A square has four sides.", q: "Nói: 'Hình vuông có bốn cạnh.'", opts: ["A square has four sides.", "A circle has four sides.", "A triangle has four sides.", "A line has four sides."], ans: 0, exp: "Giải thích: 'square' = hình vuông, 'four sides' = bốn cạnh." },
-    { sk: "Đọc (Reading)", spk: null, q: "Đọc: 'An has 14 pencils. Binh gives him 6 more.' An có tất cả mấy chiếc bút chì?", opts: ["20", "8", "84", "15"], ans: 0, exp: "Giải thích: Cho thêm ('gives him 6 more') -> 14 + 6 = 20." },
-    { sk: "Đọc (Reading)", spk: null, q: "Đọc: '30 candies are divided equally into 5 boxes.' Mỗi hộp có bao nhiêu cái kẹo?", opts: ["6", "25", "35", "150"], ans: 0, exp: "Giải thích: Chia đều 30 cái vào 5 hộp -> 30 : 5 = 6." },
-    { sk: "Đọc (Reading)", spk: null, q: "Thuật ngữ 'less than' nghĩa là gì?", opts: ["Bé hơn (<)", "Lớn hơn (>)", "Bằng nhau (=)", "Nhân với"], ans: 0, exp: "Giải thích: 'less than' = bé hơn." },
-    { sk: "Đọc (Reading)", spk: null, q: "Đọc: 'The hundreds digit of 638 is 6.' Chữ số hàng trăm là:", opts: ["6", "3", "8", "63"], ans: 0, exp: "Giải thích: 'hundreds digit' = chữ số hàng trăm (6)." },
-    { sk: "Đọc (Reading)", spk: null, q: "Đọc: 'A rectangle has two long sides and two short sides.' Nghĩa là:", opts: ["Hình chữ nhật có hai cạnh dài và hai cạnh ngắn.", "Hình vuông có hai cạnh dài.", "Hình tròn có hai cạnh ngắn.", "Hình tam giác có hai cạnh dài."], ans: 0, exp: "Giải thích: 'long sides' = cạnh dài, 'short sides' = cạnh ngắn." },
-    { sk: "Đọc (Reading)", spk: null, q: "Đọc: 'What is the quotient of 54 and 6?' Kết quả là:", opts: ["9", "48", "60", "324"], ans: 0, exp: "Giải thích: Thương của 54 chia cho 6 là 9." },
-    { sk: "Đọc (Reading)", spk: null, q: "Đọc: 'Forty is greater than twenty-five.' Nghĩa là:", opts: ["40 lớn hơn 25.", "40 bé hơn 25.", "40 bằng 25.", "40 trừ 25."], ans: 0, exp: "Giải thích: 'greater than' = lớn hơn." },
-    { sk: "Viết (Writing)", spk: null, q: "Viết phép tính cho 'Add 22 and 8':", opts: ["22 + 8 = 30", "22 - 8 = 14", "22 × 8 = 176", "22 : 8"], ans: 0, exp: "Giải thích: 22 + 8 = 30." },
-    { sk: "Viết (Writing)", spk: null, q: "Dịch viết sang tiếng Anh: 'Hiệu của 45 và 15 là 30.'", opts: ["The difference between 45 and 15 is 30.", "The sum of 45 and 15 is 30.", "45 times 15 is 30.", "45 divided by 15 is 30."], ans: 0, exp: "Giải thích: 'difference' = hiệu." },
-    { sk: "Viết (Writing)", spk: null, q: "Chọn từ tiếng Anh chỉ phép chia:", opts: ["division", "addition", "subtraction", "multiplication"], ans: 0, exp: "Giải thích: 'division' = phép chia." },
-    { sk: "Viết (Writing)", spk: null, q: "Chọn từ tiếng Anh chỉ phép nhân:", opts: ["multiplication", "division", "addition", "subtraction"], ans: 0, exp: "Giải thích: 'multiplication' = phép nhân." },
-    { sk: "Viết (Writing)", spk: null, q: "Viết số 'five hundred and seventeen':", opts: ["517", "571", "5 017", "510"], ans: 0, exp: "Giải thích: 'five hundred' = 500, 'seventeen' = 17 -> 517." },
-    { sk: "Viết (Writing)", spk: null, q: "Dịch viết sang tiếng Việt: 'I see a square and a circle.'", opts: ["Tôi thấy một hình vuông và một hình tròn.", "Tôi cộng hai số chẵn.", "Tôi chia kẹo cho các bạn.", "Tôi đo chiều dài cái bàn."], ans: 0, exp: "Giải thích: 'square' = hình vuông, 'circle' = hình tròn." },
-    { sk: "Viết (Writing)", spk: null, q: "Điền kết quả: 'The sum of 13 and 7 is ___.'", opts: ["20", "6", "91", "10"], ans: 0, exp: "Giải thích: 13 + 7 = 20." }
-  ];
-  return list.map((it, i) => ({
-    ...it,
-    id: `pl26_${idx}_${i}`,
-    q: idx === 1 && i < 6 ? `[Game Đề 2] ${it.q}` : it.q
-  }));
-}
-
-const pSets = [buildPlacement26(0), buildPlacement26(1)];
-
-function renderPlacement(idx) {
-  document.getElementById(`pList${idx}`).innerHTML = pSets[idx].map((it, i) => `
-    <div class="q-card">
-      <div class="q-title">[${it.sk}] Câu ${i + 1}/26: ${it.q}
-        ${it.spk ? `<button class="btn-soft" style="margin-left:8px;padding:4px 10px;font-size:0.83rem;" onclick="speakText('${it.spk.replace(/'/g, "\\'")}')">Nghe âm thanh</button>` : ""}
-      </div>
-      <div class="opts">
-        ${it.opts.map((o, oIdx) => `<label class="opt-lbl"><input type="radio" name="${it.id}" value="${oIdx}" /> ${o}</label>`).join("")}
-      </div>
-      <div id="pfb_${it.id}"></div>
-    </div>
-  `).join("");
-}
-
-function scorePlacement(idx) {
-  const list = pSets[idx];
-  let ok = 0;
-  list.forEach(it => {
-    const sel = document.querySelector(`input[name="${it.id}"]:checked`);
-    const v = sel ? Number(sel.value) : -1;
-    const fb = document.getElementById("pfb_" + it.id);
-    if (v === it.ans) {
-      ok++;
-      fb.className = "fb ok";
-      fb.innerHTML = "Chính xác! " + it.exp;
-    } else {
-      fb.className = "fb err";
-      fb.innerHTML = "Chưa đúng. Đáp án đúng: <b>" + it.opts[it.ans] + "</b>. " + it.exp;
-    }
-  });
-  document.getElementById(`pSummary${idx}`).innerHTML = `
-    <div class="box-note">Điểm Game Kiểm tra 4 kỹ năng (Đề ${idx + 1}): <b>${ok}/26</b> câu đúng (${ok * 10} điểm). Các câu sai đã có lời giải chi tiết.</div>
-  `;
-}
-
-// ================= PHẦN 2: NGÔI NHÀ TRI THỨC (TOÁN 4 KẾT NỐI TRI THỨC) =================
-const houseTopics = [
-  {
-    name: "Chủ đề 1: Số có nhiều chữ số & Biểu thức",
-    sub: "SGK Toán 4 Kết nối tri thức • 30 từ vựng • Game thuộc từ • Game dịch • Game đề 3 mức độ • Luyện nói nhiều câu",
-    vocab: [
-      ["natural number", "số tự nhiên"], ["digit", "chữ số"], ["place value", "giá trị theo hàng"], ["million", "triệu"],
-      ["hundred thousand", "trăm nghìn"], ["ten thousand", "chục nghìn"], ["thousand", "nghìn"], ["hundred", "trăm"],
-      ["ten", "chục"], ["ones", "hàng đơn vị"], ["addition", "phép cộng"], ["sum", "tổng"],
-      ["subtraction", "phép trừ"], ["difference", "hiệu"], ["multiplication", "phép nhân"], ["product", "tích"],
-      ["division", "phép chia"], ["quotient", "thương"], ["remainder", "số dư"], ["expression", "biểu thức"],
-      ["parentheses", "dấu ngoặc"], ["commutative property", "tính chất giao hoán"], ["associative property", "tính chất kết hợp"], ["average", "trung bình cộng"],
-      ["round off", "làm tròn số"], ["estimate", "ước lượng"], ["ascending order", "thứ tự tăng dần"], ["descending order", "thứ tự giảm dần"],
-      ["even number", "số chẵn"], ["odd number", "số lẻ"]
-    ],
-    transGame: [
-      { q: "1. Dịch Anh–Việt: 'The sum of 300 and 200 is 500.'", opts: ["Tổng của 300 và 200 là 500.", "Hiệu của 300 và 200 là 500.", "Tích của 300 và 200 là 500.", "Thương của 300 và 200 là 500."], ans: 0, exp: "Giải thích: 'sum' = tổng; 300 + 200 = 500." },
-      { q: "2. Dịch Việt–Anh: 'Hiệu của 450 và 150 là 300.'", opts: ["The difference between 450 and 150 is 300.", "The sum of 450 and 150 is 300.", "450 times 150 is 300.", "450 divided by 150 is 300."], ans: 0, exp: "Giải thích: 'difference' = hiệu." },
-      { q: "3. Dịch Anh–Việt: 'Multiply 20 by 5 to get 100.'", opts: ["Nhân 20 với 5 để được 100.", "Chia 20 cho 5 để được 100.", "Cộng 20 với 5 để được 100.", "Trừ 20 cho 5 để được 100."], ans: 0, exp: "Giải thích: 'Multiply A by B' = nhân A với B." },
-      { q: "4. Dịch Việt–Anh: 'Tìm thương của 96 và 8.'", opts: ["Find the quotient of 96 and 8.", "Find the sum of 96 and 8.", "Find the difference of 96 and 8.", "Find the product of 96 and 8."], ans: 0, exp: "Giải thích: 'quotient' = thương." },
-      { q: "5. Dịch Anh–Việt: 'The average of 12, 18, and 24 is 18.'", opts: ["Trung bình cộng của 12, 18 và 24 là 18.", "Tổng của 12, 18 và 24 là 18.", "Hiệu của 12, 18 và 24 là 18.", "Tích của 12, 18 và 24 là 18."], ans: 0, exp: "Giải thích: 'average' = trung bình cộng; (12 + 18 + 24) : 3 = 18." },
-      { q: "6. Dịch Việt–Anh: 'Tính giá trị của biểu thức.'", opts: ["Find the value of the expression.", "Draw a circle on the paper.", "Count the odd numbers.", "Measure the angle."], ans: 0, exp: "Giải thích: 'value of the expression' = giá trị của biểu thức." },
-      { q: "7. Dịch Anh–Việt: 'Round 4 650 to the nearest thousand.'", opts: ["Làm tròn 4 650 đến hàng nghìn gần nhất.", "Viết số 4 650 thành phân số.", "Chia 4 650 cho 10.", "Vẽ hình vuông cạnh 4 650."], ans: 0, exp: "Giải thích: 'round ... to the nearest thousand' = làm tròn đến hàng nghìn gần nhất." },
-      { q: "8. Dịch Việt–Anh: 'Số tự nhiên này có sáu chữ số.'", opts: ["This natural number has six digits.", "This triangle has six sides.", "This fraction has six parts.", "This angle has six degrees."], ans: 0, exp: "Giải thích: 'natural number' = số tự nhiên, 'six digits' = sáu chữ số." },
-      { q: "9. Dịch Anh–Việt: 'Addition is commutative.'", opts: ["Phép cộng có tính chất giao hoán.", "Phép trừ có tính chất giao hoán.", "Hình bình hành có bốn góc vuông.", "Phân số có tử số bằng 1."], ans: 0, exp: "Giải thích: 'commutative' = có tính chất giao hoán." },
-      { q: "10. Dịch Việt–Anh: 'Chia đều 48 quyển vở cho 6 bạn.'", opts: ["Divide 48 notebooks equally among 6 students.", "Add 48 notebooks and 6 students.", "Subtract 6 from 48.", "Draw 48 circles."], ans: 0, exp: "Giải thích: 'divide ... equally among' = chia đều cho." }
-    ],
-    levels: [
-      {
-        lvl: "Mức 1 — Cơ bản (3 câu)",
-        src: "Tham khảo đề Toán quốc tế Tiểu học (SASMO / ASMO)",
-        qs: [
-          { q: "1. What is the sum of 320 and 180?", opts: ["500", "140", "480", "520"], ans: 0, exp: "Giải thích: 320 + 180 = 500." },
-          { q: "2. What is the product of 12 and 5?", opts: ["60", "17", "7", "24"], ans: 0, exp: "Giải thích: 'product' là tích: 12 × 5 = 60." },
-          { q: "3. Divide 72 by 8. What is the quotient?", opts: ["9", "64", "80", "6"], ans: 0, exp: "Giải thích: Thương của 72 chia cho 8 là 9." }
-        ]
-      },
-      {
-        lvl: "Mức 2 — Vận dụng (3 câu)",
-        src: "Tham khảo đề thi Toán ASMO cấp Tiểu học",
-        qs: [
-          { q: "1. The average of 18, 22, and 26 is:", opts: ["22", "20", "24", "66"], ans: 0, exp: "Giải thích: (18 + 22 + 26) : 3 = 66 : 3 = 22." },
-          { q: "2. Subtract 145 from 400. What is the difference?", opts: ["255", "-255", "545", "245"], ans: 0, exp: "Giải thích: 400 - 145 = 255." },
-          { q: "3. Box A has 34 pens, Box B has 46 pens. What is the average per box?", opts: ["40", "80", "12", "38"], ans: 0, exp: "Giải thích: (34 + 46) : 2 = 80 : 2 = 40 bút." }
-        ]
-      },
-      {
-        lvl: "Mức 3 — Nâng cao tư duy (3 câu)",
-        src: "Tham khảo bài toán tư duy quốc tế (Singapore Math / Kangaroo)",
-        qs: [
-          { q: "1. The average of four numbers is 25. Three of them are 18, 22, and 30. Find the fourth number.", opts: ["30", "25", "70", "20"], ans: 0, exp: "Giải thích: Tổng 4 số = 100. Số thứ tư = 100 - (18 + 22 + 30) = 30." },
-          { q: "2. Smallest 4-digit even number from 2, 0, 5, 8 (each used once):", opts: ["2 058", "2 508", "2 085", "5 028"], ans: 0, exp: "Giải thích: Số chẵn nhỏ nhất bắt đầu bằng 2 -> 2 058." },
-          { q: "3. Multiply a number by 6, add 15, get 75. Find the number.", opts: ["10", "15", "12", "9"], ans: 0, exp: "Giải thích: (75 - 15) : 6 = 60 : 6 = 10." }
-        ]
-      }
-    ],
-    speakList: [
-      "Câu 1 (Phép cộng): The sum of three hundred and twenty and one hundred and eighty is five hundred.",
-      "Câu 2 (Phép trừ): Subtract one hundred and forty-five from four hundred to get two hundred and fifty-five.",
-      "Câu 3 (Phép nhân): The product of twelve and five is sixty.",
-      "Câu 4 (Phép chia): Seventy-two divided by eight equals nine.",
-      "Câu 5 (Trung bình cộng): The average of eighteen, twenty-two, and twenty-six is twenty-two."
-    ]
-  },
-  {
-    name: "Chủ đề 2: Góc, Đường thẳng & Hình bình hành, Hình thoi",
-    sub: "SGK Toán 4 Kết nối tri thức • 30 từ vựng • Game thuộc từ • Game dịch • Game đề 3 mức độ • Luyện nói nhiều câu",
-    vocab: [
-      ["angle", "góc"], ["vertex", "đỉnh"], ["side", "cạnh của góc"], ["acute angle", "góc nhọn"],
-      ["right angle", "góc vuông"], ["obtuse angle", "góc tù"], ["straight angle", "góc bẹt"], ["degree", "độ (°)"],
-      ["protractor", "thước đo góc"], ["perpendicular lines", "đường thẳng vuông góc"], ["parallel lines", "đường thẳng song song"], ["intersect", "cắt nhau"],
-      ["parallelogram", "hình bình hành"], ["rhombus", "hình thoi"], ["rectangle", "hình chữ nhật"], ["square", "hình vuông"],
-      ["base", "đáy"], ["height", "chiều cao"], ["diagonal", "đường chéo"], ["perimeter", "chu vi"],
-      ["area", "diện tích"], ["square centimeter", "xăng-ti-mét vuông (cm²)"], ["square meter", "mét vuông (m²)"], ["line segment", "đoạn thẳng"],
-      ["midpoint", "trung điểm"], ["opposite sides", "các cạnh đối"], ["equal sides", "các cạnh bằng nhau"], ["measure", "đo"],
-      ["draw", "vẽ"], ["geometry", "hình học"]
-    ],
-    transGame: [
-      { q: "1. Dịch Anh–Việt: 'An acute angle is smaller than 90 degrees.'", opts: ["Góc nhọn bé hơn 90 độ.", "Góc vuông lớn hơn 90 độ.", "Góc tù bằng 180 độ.", "Hình thoi có hai cạnh."], ans: 0, exp: "Giải thích: 'acute angle' = góc nhọn (< 90°)." },
-      { q: "2. Dịch Việt–Anh: 'Góc vuông có số đo 90 độ.'", opts: ["A right angle measures 90 degrees.", "A circle measures 90 degrees.", "A sum measures 90 degrees.", "A fraction measures 90 degrees."], ans: 0, exp: "Giải thích: 'right angle' = góc vuông (90°)." },
-      { q: "3. Dịch Anh–Việt: 'Parallel lines never intersect.'", opts: ["Hai đường thẳng song song không bao giờ cắt nhau.", "Hai đường thẳng vuông góc không cắt nhau.", "Hình bình hành có ba đỉnh.", "Đường chéo bằng chiều cao."], ans: 0, exp: "Giải thích: 'parallel lines' = đường thẳng song song." },
-      { q: "4. Dịch Việt–Anh: 'Hình thoi có bốn cạnh bằng nhau.'", opts: ["A rhombus has four equal sides.", "A circle has four equal sides.", "An angle has four equal sides.", "A quotient has four equal sides."], ans: 0, exp: "Giải thích: 'rhombus' = hình thoi, 'four equal sides' = bốn cạnh bằng nhau." },
-      { q: "5. Dịch Anh–Việt: 'A straight angle measures 180 degrees.'", opts: ["Góc bẹt có số đo 180 độ.", "Góc nhọn có số đo 180 độ.", "Chu vi hình vuông là 180 cm.", "Diện tích hình thoi là 180 cm²."], ans: 0, exp: "Giải thích: 'straight angle' = góc bẹt (180°)." },
-      { q: "6. Dịch Việt–Anh: 'Diện tích hình bình hành bằng đáy nhân chiều cao.'", opts: ["The area of a parallelogram equals base times height.", "The sum equals base plus height.", "The perimeter equals base divided by height.", "The vertex equals base."], ans: 0, exp: "Giải thích: Diện tích hình bình hành = đáy × chiều cao." },
-      { q: "7. Dịch Anh–Việt: 'An obtuse angle is greater than 90 degrees.'", opts: ["Góc tù lớn hơn 90 độ.", "Góc nhọn lớn hơn 90 độ.", "Góc vuông bé hơn 90 độ.", "Số chẵn lớn hơn 90."], ans: 0, exp: "Giải thích: 'obtuse angle' = góc tù (> 90°)." },
-      { q: "8. Dịch Việt–Anh: 'Dùng thước đo góc để đo góc.'", opts: ["Use a protractor to measure the angle.", "Use a calculator to add numbers.", "Use a map to find cities.", "Use a clock to count seconds."], ans: 0, exp: "Giải thích: 'protractor' = thước đo góc." },
-      { q: "9. Dịch Anh–Việt: 'The two diagonals of a rhombus are perpendicular.'", opts: ["Hai đường chéo của hình thoi vuông góc với nhau.", "Hai đường chéo của hình thoi song song.", "Hình thoi có hai góc bẹt.", "Chu vi hình thoi bằng hai cạnh."], ans: 0, exp: "Giải thích: 'diagonals' = đường chéo, 'perpendicular' = vuông góc." },
-      { q: "10. Dịch Việt–Anh: 'Tính chu vi của hình thoi.'", opts: ["Find the perimeter of the rhombus.", "Find the sum of the rhombus.", "Draw a circle inside.", "Count the odd numbers."], ans: 0, exp: "Giải thích: 'perimeter' = chu vi, 'rhombus' = hình thoi." }
-    ],
-    levels: [
-      {
-        lvl: "Mức 1 — Cơ bản (3 câu)",
-        src: "Tham khảo đề Toán quốc tế Tiểu học",
-        qs: [
-          { q: "1. An angle measures 65°. What kind of angle is it?", opts: ["Acute angle (Góc nhọn)", "Right angle (Góc vuông)", "Obtuse angle (Góc tù)", "Straight angle (Góc bẹt)"], ans: 0, exp: "Giải thích: 65° < 90° là góc nhọn." },
-          { q: "2. Parallelogram with base 10 cm and height 6 cm. Area is:", opts: ["60 cm²", "16 cm²", "32 cm²", "30 cm²"], ans: 0, exp: "Giải thích: 10 × 6 = 60 cm²." },
-          { q: "3. Degrees in a straight angle:", opts: ["180°", "90°", "360°", "45°"], ans: 0, exp: "Giải thích: Góc bẹt = 180°." }
-        ]
-      },
-      {
-        lvl: "Mức 2 — Vận dụng (3 câu)",
-        src: "Tham khảo đề thi Toán ASMO",
-        qs: [
-          { q: "1. Rhombus with side 12 cm. Perimeter is:", opts: ["48 cm", "24 cm", "36 cm", "144 cm²"], ans: 0, exp: "Giải thích: 12 × 4 = 48 cm." },
-          { q: "2. Parallelogram area 72 cm², base 9 cm. Height is:", opts: ["8 cm", "63 cm", "81 cm", "9 cm"], ans: 0, exp: "Giải thích: 72 : 9 = 8 cm." },
-          { q: "3. Two angles form a 90° angle. One is 35°. The other is:", opts: ["55°", "145°", "65°", "45°"], ans: 0, exp: "Giải thích: 90° - 35° = 55°." }
-        ]
-      },
-      {
-        lvl: "Mức 3 — Nâng cao tư duy (3 câu)",
-        src: "Tham khảo đề toán nước ngoài (Singapore Math / Olympiad)",
-        qs: [
-          { q: "1. Rhombus with diagonals 12 cm and 6 cm. Area is:", opts: ["36 cm²", "72 cm²", "18 cm²", "24 cm²"], ans: 0, exp: "Giải thích: (12 × 6) : 2 = 36 cm²." },
-          { q: "2. Parallelogram perimeter 46 cm, one side 14 cm. Adjacent side:", opts: ["9 cm", "32 cm", "18 cm", "11 cm"], ans: 0, exp: "Giải thích: 46 : 2 - 14 = 9 cm." },
-          { q: "3. At 4:00 o'clock, clock hands form an:", opts: ["Obtuse angle (120°)", "Right angle (90°)", "Acute angle (60°)", "Straight angle (180°)"], ans: 0, exp: "Giải thích: 4 × 30° = 120° (góc tù)." }
-        ]
-      }
-    ],
-    speakList: [
-      "Câu 1 (Góc nhọn & góc vuông): An acute angle is smaller than ninety degrees, and a right angle is ninety degrees.",
-      "Câu 2 (Đường thẳng song song): Parallel lines never intersect.",
-      "Câu 3 (Hình bình hành): The area of a parallelogram equals base times height.",
-      "Câu 4 (Hình thoi): A rhombus has four equal sides.",
-      "Câu 5 (Đo góc): Use a protractor to measure the angle carefully."
-    ]
-  }
-];
-
-let curTopicIdx = 0;
-let pickedEn = null;
-let pickedVi = null;
-let matchScore = 0;
-let matchedCount = 0;
-let recorder = null;
-let recChunks = [];
-
-function initHouseGrid() {
-  document.getElementById("topicCardsGrid").innerHTML = houseTopics.map((t, i) => `
-    <button class="mini-btn" id="hCard_${i}" onclick="selectHouseTopic(${i})">
-      <b>${t.name}</b>
-      <small>${t.sub}</small>
-    </button>
-  `).join("");
-}
-
-function selectHouseTopic(idx) {
-  curTopicIdx = idx;
-  houseTopics.forEach((_, i) => document.getElementById(`hCard_${i}`).classList.remove("selected"));
-  document.getElementById(`hCard_${idx}`).classList.add("selected");
-  document.getElementById("topicWorkspace").classList.remove("hidden");
-  document.getElementById("topicHeaderBox").innerHTML = `<b>Chủ đề đang học:</b> ${houseTopics[idx].name}`;
-  openTopicStep(0);
-}
-
-function openTopicStep(stepIdx) {
-  for (let i = 0; i < 5; i++) document.getElementById(`sTab${i}`).classList.remove("active");
-  document.getElementById(`sTab${stepIdx}`).classList.add("active");
-  const t = houseTopics[curTopicIdx];
-  const body = document.getElementById("topicStepBody");
-
-  if (stepIdx === 0) {
-    body.innerHTML = `
-      <h3 style="color:var(--primary);margin-bottom:8px;">1. Cung cấp 30 từ vựng trọng tâm</h3>
-      <div class="vocab-grid">
-        ${t.vocab.map(([en, vi], i) => `
-          <div class="vocab-item">
-            <strong>${i + 1}. ${en}</strong>
-            <span>${vi}</span>
-            <button class="btn-soft" style="margin-top:6px;padding:4px 9px;font-size:0.8rem;" onclick="speakText('${en.replace(/'/g, "\\'")}')">Nghe</button>
-          </div>
-        `).join("")}
-      </div>
-    `;
-  } else if (stepIdx === 1) {
-    setupVocabMatchGame(t.vocab.slice(0, 8));
-  } else if (stepIdx === 2) {
-    body.innerHTML = `
-      <h3 style="color:var(--primary);margin-bottom:8px;">3. Game thực hành dịch (10 câu)</h3>
-      <div class="game-hud" id="hudTrans">Điểm dịch: 0 / 100</div>
-      ${t.transGame.map((tr, i) => `
-        <div class="q-card">
-          <div class="q-title">${tr.q}</div>
-          <div class="opts">
-            ${tr.opts.map((o, oIdx) => `<label class="opt-lbl"><input type="radio" name="tg_${curTopicIdx}_${i}" value="${oIdx}" /> ${o}</label>`).join("")}
-          </div>
-          <button class="btn-soft" style="margin-top:7px;" onclick="checkTransGame(${i})">Kiểm tra câu này</button>
-          <div id="tgFb_${i}"></div>
-        </div>
-      `).join("")}
-    `;
-  } else if (stepIdx === 3) {
-    body.innerHTML = `
-      <h3 style="color:var(--primary);margin-bottom:8px;">4. Game trải nghiệm đề bằng tiếng Anh theo 3 mức độ</h3>
-      ${t.levels.map((lv, lIdx) => `
-        <div class="q-card">
-          <div style="font-weight:700;color:var(--primary);">${lv.lvl}</div>
-          <div class="cite">Trích dẫn / tham khảo: ${lv.src}</div>
-          ${lv.qs.map((pr, qIdx) => `
-            <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;">
-              <div class="q-title">${pr.q}</div>
-              <div class="opts">
-                ${pr.opts.map((o, oIdx) => `<label class="opt-lbl"><input type="radio" name="hlg_${curTopicIdx}_${lIdx}_${qIdx}" value="${oIdx}" /> ${o}</label>`).join("")}
-              </div>
-              <button class="btn-blue" style="margin-top:7px;" onclick="checkLevelGame(${lIdx}, ${qIdx})">Chấm câu này</button>
-              <div id="hlgFb_${lIdx}_${qIdx}"></div>
-            </div>
-          `).join("")}
-        </div>
-      `).join("")}
-    `;
-  } else if (stepIdx === 4) {
-    body.innerHTML = `
-      <h3 style="color:var(--primary);margin-bottom:8px;">5. Luyện nói tiếng Anh &amp; Ghi âm (Nhiều câu / cụm / đề)</h3>
-      ${t.speakList.map((line, i) => {
-        const cleanSpk = line.split(":")[1] ? line.split(":")[1].trim() : line;
-        return `
-          <div class="q-card">
-            <div class="q-title">${line}</div>
-            <button class="btn-soft" style="padding:5px 11px;font-size:0.84rem;" onclick="speakText('${cleanSpk.replace(/'/g, "\\'")}')">Nghe mẫu câu ${i + 1}</button>
-          </div>
-        `;
-      }).join("")}
-      <div class="q-card">
-        <div class="q-title">Trải nghiệm ghi âm giọng đọc của bạn:</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn-primary" onclick="startRec()">Bắt đầu ghi âm</button>
-          <button class="btn-blue" onclick="stopRec()">Dừng &amp; Nghe lại</button>
-        </div>
-        <div id="recMsg" style="margin-top:8px;font-weight:600;color:var(--muted);"></div>
-        <audio id="recAudioEl" controls style="margin-top:8px;display:none;width:100%;"></audio>
-      </div>
-    `;
-  }
-}
-
-// GAME NỐI TỪ VỰNG (8 CẶP / VÒNG)
-function setupVocabMatchGame(pairs) {
-  pickedEn = null;
-  pickedVi = null;
-  matchScore = 0;
-  matchedCount = 0;
-
-  const leftShuffled = pairs.map((p, i) => ({ pairId: i, text: p[0] })).sort(() => Math.random() - 0.5);
-  const rightShuffled = pairs.map((p, i) => ({ pairId: i, text: p[1] })).sort(() => Math.random() - 0.5);
-
-  document.getElementById("topicStepBody").innerHTML = `
-    <h3 style="color:var(--primary);margin-bottom:6px;">2. Game Luyện thuộc từ vựng: Nối từ tiếng Anh với nghĩa tiếng Việt</h3>
-    <div class="game-hud" id="matchHud">Điểm nối từ: 0 | Đã nối đúng: 0/${pairs.length}</div>
-    <div id="matchFb"></div>
-    <div class="match-board">
-      <div class="match-col">
-        ${leftShuffled.map(x => `<button class="match-tile" data-side="en" data-pair="${x.pairId}" onclick="clickMatchTile(this, ${pairs.length})">${x.text}</button>`).join("")}
-      </div>
-      <div class="match-col">
-        ${rightShuffled.map(x => `<button class="match-tile" data-side="vi" data-pair="${x.pairId}" onclick="clickMatchTile(this, ${pairs.length})">${x.text}</button>`).join("")}
-      </div>
-    </div>
-    <button class="btn-soft" onclick="openTopicStep(1)">Chơi lại vòng nối từ khác</button>
-  `;
-}
-
-function clickMatchTile(btn, totalPairs) {
-  if (btn.classList.contains("matched")) return;
-  const side = btn.dataset.side;
-  const pairId = Number(btn.dataset.pair);
-
-  if (side === "en") {
-    document.querySelectorAll('.match-tile[data-side="en"]').forEach(b => b.classList.remove("picked"));
-    pickedEn = { btn, pairId };
-    btn.classList.add("picked");
-    speakText(btn.textContent);
-  } else {
-    document.querySelectorAll('.match-tile[data-side="vi"]').forEach(b => b.classList.remove("picked"));
-    pickedVi = { btn, pairId };
-    btn.classList.add("picked");
-  }
-
-  const fb = document.getElementById("matchFb");
-  if (pickedEn && pickedVi) {
-    if (pickedEn.pairId === pickedVi.pairId) {
-      pickedEn.btn.classList.remove("picked");
-      pickedVi.btn.classList.remove("picked");
-      pickedEn.btn.classList.add("matched");
-      pickedVi.btn.classList.add("matched");
-      matchScore += 15;
-      matchedCount++;
-      fb.className = "fb ok";
-      fb.innerHTML = `Chính xác (+15 điểm)! <b>${pickedEn.btn.textContent}</b> = <b>${pickedVi.btn.textContent}</b>.`;
-    } else {
-      const a = pickedEn.btn, b = pickedVi.btn;
-      a.classList.add("wrong-flash");
-      b.classList.add("wrong-flash");
-      setTimeout(() => { a.classList.remove("wrong-flash", "picked"); b.classList.remove("wrong-flash", "picked"); }, 500);
-      fb.className = "fb err";
-      fb.innerHTML = "Chưa khớp cặp! Hãy nghe phát âm và thử nối lại.";
-    }
-    pickedEn = null;
-    pickedVi = null;
-    document.getElementById("matchHud").textContent =
-      `Điểm nối từ: ${matchScore} | Đã nối đúng: ${matchedCount}/${totalPairs}` + (matchedCount === totalPairs ? " — HOÀN THÀNH!" : "");
-  }
-}
-
-let transPoints = 0;
-function checkTransGame(i) {
-  const tr = houseTopics[curTopicIdx].transGame[i];
-  const sel = document.querySelector(`input[name="tg_${curTopicIdx}_${i}"]:checked`);
-  const v = sel ? Number(sel.value) : -1;
-  const fb = document.getElementById("tgFb_" + i);
-  if (v === tr.ans) {
-    transPoints += 10;
-    fb.className = "fb ok";
-    fb.innerHTML = "+10 điểm! Đúng. " + tr.exp;
-  } else {
-    fb.className = "fb err";
-    fb.innerHTML = "Chưa đúng. Đáp án đúng: <b>" + tr.opts[tr.ans] + "</b>. " + tr.exp;
-  }
-  document.getElementById("hudTrans").textContent = `Điểm dịch: ${transPoints} / 100`;
-}
-
-function checkLevelGame(lIdx, qIdx) {
-  const pr = houseTopics[curTopicIdx].levels[lIdx].qs[qIdx];
-  const sel = document.querySelector(`input[name="hlg_${curTopicIdx}_${lIdx}_${qIdx}"]:checked`);
-  const v = sel ? Number(sel.value) : -1;
-  const fb = document.getElementById(`hlgFb_${lIdx}_${qIdx}`);
-  if (v === pr.ans) {
-    fb.className = "fb ok";
-    fb.innerHTML = "Chính xác! " + pr.exp;
-  } else {
-    fb.className = "fb err";
-    fb.innerHTML = "Chưa đúng. Đáp án đúng: <b>" + pr.opts[pr.ans] + "</b>. " + pr.exp;
-  }
-}
-
-function speakText(txt) {
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(txt);
-    u.lang = "en-US";
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
-  }
-}
-
-async function startRec() {
-  const msg = document.getElementById("recMsg");
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    msg.textContent = "Trình duyệt chưa hỗ trợ ghi âm trực tiếp.";
-    return;
-  }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    recChunks = [];
-    recorder = new MediaRecorder(stream);
-    recorder.ondataavailable = e => recChunks.push(e.data);
-    recorder.onstop = () => {
-      const url = URL.createObjectURL(new Blob(recChunks, { type: "audio/webm" }));
-      const el = document.getElementById("recAudioEl");
-      el.src = url;
-      el.style.display = "block";
+    const SVG_ICONS = {
+      number: `<svg class="w-12 h-12 text-blue-600" viewBox="0 0 64 64" fill="none"><rect x="6" y="10" width="52" height="44" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="3"/><text x="32" y="38" text-anchor="middle" fill="#1D4ED8" font-size="20" font-weight="800" font-family="Inter">10⁴</text></svg>`,
+      placeValue: `<svg class="w-12 h-12 text-indigo-600" viewBox="0 0 64 64" fill="none"><rect x="8" y="14" width="48" height="36" rx="6" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.5"/><line x1="24" y1="14" x2="24" y2="50" stroke="#4F46E5" stroke-width="2"/><line x1="40" y1="14" x2="40" y2="50" stroke="#4F46E5" stroke-width="2"/><circle cx="16" cy="32" r="4" fill="#F59E0B"/><circle cx="32" cy="26" r="4" fill="#10B981"/><circle cx="32" cy="38" r="4" fill="#10B981"/><circle cx="48" cy="32" r="4" fill="#3B82F6"/></svg>`,
+      operation: `<svg class="w-12 h-12 text-amber-600" viewBox="0 0 64 64" fill="none"><rect x="8" y="8" width="21" height="21" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/><path d="M18.5 13v11M13 18.5h11" stroke="#B45309" stroke-width="2.5" stroke-linecap="round"/><rect x="35" y="8" width="21" height="21" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/><path d="M40 18.5h11" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round"/><rect x="8" y="35" width="21" height="21" rx="5" fill="#D1FAE5" stroke="#059669" stroke-width="2.5"/><path d="M14.5 41.5l8 8M22.5 41.5l-8 8" stroke="#047857" stroke-width="2.5" stroke-linecap="round"/><rect x="35" y="35" width="21" height="21" rx="5" fill="#FCE7F3" stroke="#DB2777" stroke-width="2.5"/><circle cx="45.5" cy="40.5" r="1.8" fill="#BE185D"/><path d="M40 45.5h11" stroke="#BE185D" stroke-width="2.5" stroke-linecap="round"/><circle cx="45.5" cy="50.5" r="1.8" fill="#BE185D"/></svg>`,
+      barModel: `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none"><rect x="8" y="14" width="22" height="14" rx="3" fill="#3B82F6"/><rect x="8" y="34" width="22" height="14" rx="3" fill="#F59E0B"/><rect x="32" y="34" width="22" height="14" rx="3" fill="#FBBF24"/><text x="19" y="24" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">1 unit</text><text x="32" y="44" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">2 units</text></svg>`,
+      fraction: `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="24" fill="#ECFDF5" stroke="#059669" stroke-width="2.5"/><path d="M32 32L32 8A24 24 0 0 1 56 32Z" fill="#10B981"/><line x1="32" y1="8" x2="32" y2="56" stroke="#059669" stroke-width="2"/><line x1="8" y1="32" x2="56" y2="32" stroke="#059669" stroke-width="2"/></svg>`,
+      geometry: `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none"><polygon points="18,16 54,16 44,48 8,48" fill="#F0FDFA" stroke="#0D9488" stroke-width="2.5"/><path d="M18 16v32" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3 3"/><rect x="18" y="42" width="6" height="6" stroke="#F59E0B" stroke-width="1.5"/></svg>`,
+      angle: `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none"><path d="M14 48L50 48M14 48L38 16" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/><path d="M26 48A12 12 0 0 0 21 38" stroke="#F59E0B" stroke-width="2.5" fill="none"/><circle cx="14" cy="48" r="3.5" fill="#1D4ED8"/></svg>`,
+      measure: `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none"><rect x="6" y="22" width="52" height="20" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/><line x1="16" y1="22" x2="16" y2="31" stroke="#B45309" stroke-width="2"/><line x1="26" y1="22" x2="26" y2="34" stroke="#B45309" stroke-width="2"/><line x1="36" y1="22" x2="36" y2="31" stroke="#B45309" stroke-width="2"/><line x1="46" y1="22" x2="46" y2="34" stroke="#B45309" stroke-width="2"/></svg>`
     };
-    recorder.start();
-    msg.textContent = "Đang ghi âm... Hãy đọc rõ ràng các câu tiếng Anh.";
-  } catch (e) {
-    msg.textContent = "Vui lòng bật quyền micro trên trình duyệt.";
-  }
-}
 
-function stopRec() {
-  if (recorder && recorder.state !== "inactive") {
-    recorder.stop();
-    document.getElementById("recMsg").textContent = "Đã lưu bản ghi âm! Nhấn nút Play để nghe lại.";
-  }
-}
-
-// ================= PHẦN 3: 4 ĐỀ KẾT THÚC QUÁ TRÌNH (DẠNG GAME) =================
-const finalGameExams = [
-  {
-    name: "Game Đề 1: Thuật ngữ +, −, ×, ÷ & Dịch ngược",
-    desc: "Khắc phục nhầm sum/difference & subtract A from B",
-    qs: [
-      { q: "Trước đây dễ nhầm 'difference' và 'sum'. Tính 'difference between 140 and 55':", opts: ["85", "195", "7 700", "95"], ans: 0, exp: "Giải thích: 'difference' = hiệu (140 - 55 = 85)." },
-      { q: "Trước đây dễ dịch ngược 'Subtract 25 from 80'. Kết quả đúng là:", opts: ["55", "-55", "105", "3.2"], ans: 0, exp: "Giải thích: Lấy 80 trừ đi 25 -> 80 - 25 = 55." },
-      { q: "Dịch tiếng Anh: 'Tích của 15 và 6 là 90.'", opts: ["The product of 15 and 6 is 90.", "The sum of 15 and 6 is 90.", "15 minus 6 is 90.", "15 divided by 6 is 90."], ans: 0, exp: "Giải thích: 'product' = tích; 15 × 6 = 90." }
-    ]
-  },
-  {
-    name: "Game Đề 2: Góc, Đường thẳng & Hình học Lớp 4",
-    desc: "Góc nhọn/vuông/tù/bẹt, song song, hình bình hành & hình thoi",
-    qs: [
-      { q: "Góc 110° gọi là gì bằng tiếng Anh?", opts: ["Obtuse angle", "Acute angle", "Right angle", "Straight angle"], ans: 0, exp: "Giải thích: Góc > 90° và < 180° là góc tù (obtuse angle)." },
-      { q: "Hình bình hành đáy 12 cm, chiều cao 5 cm. Diện tích là:", opts: ["60 cm²", "17 cm²", "34 cm²", "24 cm²"], ans: 0, exp: "Giải thích: 12 × 5 = 60 cm²." },
-      { q: "Hình thoi cạnh 9 cm. Chu vi (perimeter) là:", opts: ["36 cm", "18 cm", "81 cm²", "27 cm"], ans: 0, exp: "Giải thích: 9 × 4 = 36 cm." }
-    ]
-  },
-  {
-    name: "Game Đề 3: Trung bình cộng & Ứng dụng",
-    desc: "Giải bài toán trung bình cộng bằng tiếng Anh",
-    qs: [
-      { q: "The average of 15, 20, and 25 is:", opts: ["20", "15", "25", "60"], ans: 0, exp: "Giải thích: (15 + 20 + 25) : 3 = 60 : 3 = 20." },
-      { q: "36 candies divided equally into 4 bags. Each bag has:", opts: ["9 candies", "32 candies", "40 candies", "144 candies"], ans: 0, exp: "Giải thích: 36 : 4 = 9 cái kẹo." },
-      { q: "Find the quotient when 84 is divided by 7:", opts: ["12", "77", "91", "588"], ans: 0, exp: "Giải thích: 84 : 7 = 12." }
-    ]
-  },
-  {
-    name: "Game Đề 4: Tổng hợp bứt phá cuối chặng",
-    desc: "Chứng minh đã giải quyết trọn vẹn khó khăn ban đầu",
-    qs: [
-      { q: "The sum of two numbers is 90. One is 20 larger than the other. Larger number:", opts: ["55", "35", "70", "45"], ans: 0, exp: "Giải thích: (90 + 20) : 2 = 55." },
-      { q: "Rhombus with diagonals 10 cm and 8 cm. Area is:", opts: ["40 cm²", "80 cm²", "18 cm²", "36 cm²"], ans: 0, exp: "Giải thích: (10 × 8) : 2 = 40 cm²." },
-      { q: "Which word means 'phép chia'?", opts: ["division", "addition", "subtraction", "multiplication"], ans: 0, exp: "Giải thích: 'division' = phép chia." }
-    ]
-  }
-];
-
-let curFinalGameIdx = 0;
-
-function initFinalCards() {
-  document.getElementById("finalCardsGrid").innerHTML = finalGameExams.map((f, i) => `
-    <button class="mini-btn" id="fgBtn_${i}" onclick="selectFinalGame(${i})">
-      <b>${f.name}</b>
-      <small>${f.desc}</small>
-    </button>
-  `).join("");
-}
-
-function selectFinalGame(idx) {
-  curFinalGameIdx = idx;
-  finalGameExams.forEach((_, i) => document.getElementById(`fgBtn_${i}`).classList.remove("selected"));
-  document.getElementById(`fgBtn_${idx}`).classList.add("selected");
-  document.getElementById("finalWorkspace").classList.remove("hidden");
-  const f = finalGameExams[idx];
-  document.getElementById("finalHud").textContent = `${f.name} • ${f.qs.length} câu hỏi`;
-  document.getElementById("finalQuestionsBox").innerHTML = f.qs.map((item, qIdx) => `
-    <div class="q-card">
-      <div class="q-title">Câu ${qIdx + 1}: ${item.q}</div>
-      <div class="opts">
-        ${item.opts.map((o, oIdx) => `<label class="opt-lbl"><input type="radio" name="fg_${idx}_${qIdx}" value="${oIdx}" /> ${o}</label>`).join("")}
-      </div>
-      <div id="fgFb_${qIdx}"></div>
-    </div>
-  `).join("");
-  document.getElementById("finalSummaryBox").innerHTML = "";
-}
-
-function scoreFinalGame() {
-  const f = finalGameExams[curFinalGameIdx];
-  let ok = 0;
-  f.qs.forEach((item, qIdx) => {
-    const sel = document.querySelector(`input[name="fg_${curFinalGameIdx}_${qIdx}"]:checked`);
-    const v = sel ? Number(sel.value) : -1;
-    const fb = document.getElementById(`fgFb_${qIdx}`);
-    if (v === item.ans) {
-      ok++;
-      fb.className = "fb ok";
-      fb.innerHTML = "Đúng! " + item.exp;
-    } else {
-      fb.className = "fb err";
-      fb.innerHTML = "Chưa đúng. Đáp án đúng: <b>" + item.opts[item.ans] + "</b>. " + item.exp;
-    }
-  });
-  document.getElementById("finalSummaryBox").innerHTML = `
-    <div class="box-note">Kết quả <b>${f.name}</b>: <b>${ok}/${f.qs.length}</b> câu đúng (${ok * 20} điểm). Khó khăn ban đầu về thuật ngữ &amp; bài toán tiếng Anh đã được giải quyết.</div>
-  `;
-}
-
-// ================= KHỞI ĐỘNG =================
-(function init() {
-  renderDiagnostic();
-  renderPlacement(0);
-  renderPlacement(1);
-  initHouseGrid();
-  initFinalCards();
-
-  const saved = JSON.parse(localStorage.getItem("toan4_game_user") || "null");
-  if (saved && saved.name) {
-    document.getElementById("stName").value = saved.name;
-    document.getElementById("stClass").value = saved.cls || "4/1";
-    showMainDashboard(saved.name, saved.cls || "4/1");
-  }
-})();
-</script>
-</body>
-</html>
+    /* DIAGNOSTIC SURVEY DATA: PART A (General English BICS) & PART B (Math English CALP - Grades 1-3 Foundation) */
+    const DIAGNOSTIC_DATA = {
+      partA: [
+        {
+          id: "da1",
+          qEn: "Listen and choose the correct greeting: 'Good morning! How are you today?'",
+          qVi: "Nghe và chọn câu trả lời chào hỏi đúng: 'Chào buổi sáng! Hôm nay bạn khỏe không?'",
+          speak: "Good morning! How are you today?",
+          options: ["I'm fine, thank you. And you?", "It is Monday.", "I have two pencils.", "My school is big."],
+          ans: 0,
+          expVi: "Câu hỏi 'How are you today?' hỏi thăm sức khỏe/tình trạng, nên đáp án chuẩn là 'I'm fine, thank you. And you?' (Mình khỏe, cảm ơn bạn. Còn bạn thì sao?).",
+          expEn: "'How are you today?' asks about your well-being, so 'I'm fine, thank you. And you?' is the natural response."
+        },
+        {
+          id: "da2",
+          qEn: "Which animal is the tallest land animal in the world?",
+          qVi: "Loài động vật trên cạn nào cao nhất thế giới?",
+          speak: "Which animal is the tallest land animal in the world?",
+          options: ["Elephant (Con voi)", "Giraffe (Hươu cao cổ)", "Rabbit (Con thỏ)", "Turtle (Con rùa)"],
+          ans: 1,
+          expVi: "Giraffe là con hươu cao cổ — loài động vật sống trên cạn cao nhất thế giới.",
+          expEn: "A giraffe is the tallest land animal."
+        },
+        {
+          id: "da3",
+          qEn: "Look at the clock: It is 7:30 AM. What time do you go to school?",
+          qVi: "Nhìn đồng hồ: Bây giờ là 7:30 sáng. Bạn đi học lúc mấy giờ?",
+          speak: "At half past seven in the morning.",
+          options: ["At half past seven in the morning.", "At midnight.", "In December.", "Under the table."],
+          ans: 0,
+          expVi: "'Half past seven' nghĩa là 7 giờ 30 phút (7 rưỡi) buổi sáng.",
+          expEn: "'Half past seven' means 7:30."
+        },
+        {
+          id: "da4",
+          qEn: "Choose the odd one out (Từ khác loại):",
+          qVi: "Chọn từ không cùng nhóm nghĩa với các từ còn lại:",
+          speak: "Apple, Banana, Orange, Notebook.",
+          options: ["Apple", "Banana", "Notebook", "Orange"],
+          ans: 2,
+          expVi: "Apple (táo), Banana (chuối), Orange (cam) đều là trái cây; chỉ có Notebook (quyển vở) là đồ dùng học tập.",
+          expEn: "Apple, banana, and orange are fruits, while a notebook is a school supply."
+        },
+        {
+          id: "da5",
+          qEn: "How many days are there in a week?",
+          qVi: "Có bao nhiêu ngày trong một tuần lễ?",
+          speak: "How many days are there in a week?",
+          options: ["Five days", "Seven days", "Ten days", "Twelve days"],
+          ans: 1,
+          expVi: "Một tuần có 7 ngày (Seven days: Monday to Sunday).",
+          expEn: "There are seven days in a week."
+        },
+        {
+          id: "da6",
+          qEn: "What color is the sky on a clear sunny day?",
+          qVi: "Bầu trời có màu gì vào một ngày nắng đẹp quang đãng?",
+          speak: "What color is the sky on a clear sunny day?",
+          options: ["Blue", "Purple", "Black", "Brown"],
+          ans: 0,
+          expVi: "Bầu trời ngày nắng có màu xanh dương (Blue).",
+          expEn: "The sky is blue on a sunny day."
+        },
+        {
+          id: "da7",
+          qEn: "Complete the sentence: 'She _____ playing badminton with her friends.'",
+          qVi: "Hoàn thành câu: 'Cô ấy đang chơi cầu lông với các bạn của mình.'",
+          speak: "She is playing badminton with her friends.",
+          options: ["am", "is", "are", "were"],
+          ans: 1,
+          expVi: "Chủ ngữ số ít 'She' đi với động từ to-be 'is' trong thì hiện tại tiếp diễn.",
+          expEn: "Singular subject 'She' takes 'is'."
+        },
+        {
+          id: "da8",
+          qEn: "Which shape has 3 sides like a slice of pizza?",
+          qVi: "Hình nào có 3 cạnh giống như một miếng bánh pizza?",
+          speak: "Which shape has three sides like a slice of pizza?",
+          options: ["Circle", "Square", "Triangle", "Star"],
+          ans: 2,
+          expVi: "Triangle là hình tam giác (có 3 cạnh).",
+          expEn: "A triangle has 3 sides."
+        },
+        {
+          id: "da9",
+          qEn: "Where do students borrow books to read at school?",
+          qVi: "Học sinh mượn sách để đọc ở đâu tại trường học?",
+          speak: "Where do students borrow books to read at school?",
+          options: ["In the library", "In the swimming pool", "In the kitchen", "In the garden"],
+          ans: 0,
+          expVi: "Library là thư viện trường học — nơi học sinh đọc và mượn sách.",
+          expEn: "Students borrow books in the school library."
+        },
+        {
+          id: "da10",
+          qEn: "What is 10 + 15 in English?",
+          qVi: "Phép tính 10 + 15 có kết quả đọc bằng tiếng Anh là gì?",
+          speak: "Ten plus fifteen equals twenty-five.",
+          options: ["Fifteen", "Twenty", "Twenty-five", "Fifty-two"],
+          ans: 2,
+          expVi: "10 + 15 = 25, đọc là Twenty-five.",
+          expEn: "10 + 15 = 25 (twenty-five)."
+        }
+      ],
+      partB: [
+        {
+          id: "db1",
+          qEn: "What is the 'sum' of 25 and 15?",
+          qVi: "Thuật ngữ 'sum' của 25 và 15 có giá trị bằng bao nhiêu? (Kiến thức Toán Lớp 2-3)",
+          speak: "What is the sum of twenty-five and fifteen?",
+          options: ["10", "40", "35", "30"],
+          ans: 1,
+          expVi: "'Sum' nghĩa là TỔNG của phép cộng (đã học ở lớp 2-3 bằng tiếng Việt). Ta có: 25 + 15 = 40.",
+          expEn: "'Sum' means the result of addition: 25 + 15 = 40."
+        },
+        {
+          id: "db2",
+          qEn: "What is the 'quotient' when 45 is divided by 9?",
+          qVi: "Thuật ngữ 'quotient' khi lấy 45 chia cho 9 có giá trị bằng bao nhiêu?",
+          speak: "What is the quotient when forty-five is divided by nine?",
+          options: ["36", "54", "5", "405"],
+          ans: 2,
+          expVi: "'Quotient' nghĩa là THƯƠNG của phép chia. Ta có 45 ÷ 9 = 5. Nếu chọn 36 là nhầm sang hiệu (difference), 54 là tổng (sum).",
+          expEn: "'Quotient' means the result of division: 45 ÷ 9 = 5."
+        },
+        {
+          id: "db3",
+          qEn: "Find the 'difference' between 100 and 38.",
+          qVi: "Tìm 'difference' giữa 100 và 38.",
+          speak: "Find the difference between one hundred and thirty-eight.",
+          options: ["138", "62", "72", "52"],
+          ans: 1,
+          expVi: "'Difference' nghĩa là HIỆU của phép trừ. Ta có: 100 - 38 = 62.",
+          expEn: "'Difference' means the result of subtraction: 100 - 38 = 62."
+        },
+        {
+          id: "db4",
+          qEn: "Find the 'perimeter' of a square with a side length of 7 cm.",
+          qVi: "Tìm 'perimeter' của một hình vuông có độ dài cạnh là 7 cm. (Kiến thức Toán Lớp 3)",
+          speak: "Find the perimeter of a square with a side length of seven centimeters.",
+          options: ["14 cm", "28 cm", "49 cm²", "21 cm"],
+          ans: 1,
+          expVi: "'Perimeter' nghĩa là CHU VI. Chu vi hình vuông = cạnh × 4 = 7 × 4 = 28 cm. (49 cm² là diện tích - Area).",
+          expEn: "'Perimeter' is the total distance around a shape: 7 cm × 4 = 28 cm."
+        },
+        {
+          id: "db5",
+          qEn: "What is the 'product' of 8 and 6?",
+          qVi: "Giá trị của 'product' giữa 8 và 6 là bao nhiêu?",
+          speak: "What is the product of eight and six?",
+          options: ["14", "2", "48", "42"],
+          ans: 2,
+          expVi: "'Product' nghĩa là TÍCH của phép nhân. Ta có: 8 × 6 = 48.",
+          expEn: "'Product' means the result of multiplication: 8 × 6 = 48."
+        },
+        {
+          id: "db6",
+          qEn: "In the 3-digit number 482, what is the 'place value' of the digit 8?",
+          qVi: "Trong số có 3 chữ số 482, 'place value' (hàng) của chữ số 8 là gì? (Kiến thức Toán Lớp 2-3)",
+          speak: "In the three-digit number 482, what is the place value of the digit 8?",
+          options: ["Ones (Hàng đơn vị)", "Tens (Hàng chục)", "Hundreds (Hàng trăm)", "Thousands (Hàng nghìn
