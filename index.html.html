@@ -35,7 +35,9 @@
     }
     /* Giữ chữ trắng cho các nút bấm nền đậm */
     .btn-dark-ink,
-    .btn-dark-ink span {
+    .btn-dark-ink span,
+    .uniform-ink .btn-dark-ink,
+    .uniform-ink .btn-dark-ink span {
       color: #ffffff !important;
     }
     /* Thẻ bo tròn lớn & nút bấm nổi 3D thân thiện với học sinh lớp 4 */
@@ -478,7 +480,6 @@
           { en: "Century", ipa: "/ˈsen.tʃər.i/", vi: "Thế kỷ (100 năm)", ex: "The year 2026 belongs to the 21st century.", svg: SVG_ICONS.measure }
         ],
         exercises: [
-          // 5 FOUNDATION
           {
             level: 1, source: "Chủ đề 1 • Mức độ Cơ bản",
             qEn: "How is the number 'Sixty-four thousand, five hundred and nine' written in numerals?",
@@ -524,7 +525,6 @@
             expVi: "Chữ số hàng trăm là 6 (≥ 5) nên khi làm tròn đến hàng nghìn ta làm tròn lên thành 39 000.",
             expEn: "Since the hundreds digit is 6 (≥ 5), we round up to 39,000."
           },
-          // 5 INTERMEDIATE
           {
             level: 2, source: "Chủ đề 1 • Mức độ Thông hiểu",
             qEn: "What is the greatest 5-digit number you can form using the digits 3, 0, 8, 1, 5 each once?",
@@ -570,7 +570,6 @@
             expVi: "Thế kỷ XX tính từ năm 1901 đến hết năm 2000. Vì vậy năm 1998 thuộc thế kỷ XX.",
             expEn: "The 20th century spans from 1901 to 2000, so 1998 is in the 20th century."
           },
-          // 5 ADVANCED
           {
             level: 3, source: "Chủ đề 1 • Mức độ Vận dụng cao",
             qEn: "A 5-digit number has 7 in the ten thousands place. Its hundreds digit is half of 8. Its ones digit is 3 more than its hundreds digit. The remaining digits are 0. What is the number?",
@@ -671,7 +670,6 @@
           { en: "Work backwards", ipa: "/wɜːk ˈbæk.wədz/", vi: "Tính ngược / Suy luận ngược", ex: "Work backwards to check if your answer is reasonable.", svg: SVG_ICONS.barModel }
         ],
         exercises: [
-          // 5 FOUNDATION
           {
             level: 1, source: "Chủ đề 2 • Mức độ Cơ bản",
             qEn: "Calculate efficiently: 25 × 37 × 4 = ?",
@@ -717,7 +715,6 @@
             expVi: "$435 × 6 = $2 610.",
             expEn: "6 × $435 = $2,610."
           },
-          // 5 INTERMEDIATE
           {
             level: 2, source: "Chủ đề 2 • Mức độ Thông hiểu",
             qEn: "A car travels for the first 3 hours at 45 km/h and for the next 2 hours at 55 km/h. What is the average distance traveled per hour?",
@@ -763,7 +760,6 @@
             expVi: "Tổng số ghế = 18 × 25 = 450 ghế. Số ghế trống = 450 - 395 = 55 ghế.",
             expEn: "Total seats = 18 × 25 = 450. Empty seats = 450 - 395 = 55."
           },
-          // 5 ADVANCED
           {
             level: 3, source: "Chủ đề 2 • Mức độ Vận dụng cao",
             qEn: "Mr Gan and Mr Fong had $4 536 altogether. Mr Gan's share was twice as much as Mr Fong's. Mr Gan spent $500 on a TV. How much did Mr Gan have left?",
@@ -864,7 +860,6 @@
           { en: "Remainder fraction", ipa: "/rɪˈmeɪn.dər/", vi: "Phân số chỉ phần còn lại", ex: "He ate 2/5 of the cake. 3/5 is left.", svg: SVG_ICONS.fraction }
         ],
         exercises: [
-          // 5 FOUNDATION
           {
             level: 1, source: "Chủ đề 3 • Mức độ Cơ bản",
             qEn: "Which fraction is equivalent to 3/4?",
@@ -910,7 +905,6 @@
             expVi: "Lấy phân số thứ nhất nhân với phân số thứ hai đảo ngược: 4/5 × 3/2 = 12/10 = 6/5.",
             expEn: "4/5 × 3/2 = 12/10 = 6/5."
           },
-          // 5 INTERMEDIATE
           {
             level: 2, source: "Chủ đề 3 • Mức độ Thông hiểu",
             qEn: "A pizza is cut into 8 equal slices. Lan eats 3 slices and Minh eats 1/4 of the pizza. What fraction of the pizza is left?",
@@ -956,7 +950,6 @@
             expVi: "Biểu thức = 1/2 × 2/3 × 3/4 × 4/5. Rút gọn chéo các thừa số 2, 3, 4 ta còn lại 1/5.",
             expEn: "1/2 × 2/3 × 3/4 × 4/5 = 1/5 after canceling common terms."
           },
-          // 5 ADVANCED
           {
             level: 3, source: "Chủ đề 3 • Mức độ Vận dụng cao",
             qEn: "Calculate quickly: A = 1/2 + 1/4 + 1/8 + 1/16 + 1/32 + 1/64.",
@@ -1057,7 +1050,6 @@
           { en: "Convert units", ipa: "/kənˈvɜːt ˈjuː.nɪts/", vi: "Đổi đơn vị đo", ex: "Convert 3 tons 50 kg to kilograms.", svg: SVG_ICONS.measure }
         ],
         exercises: [
-          // 5 FOUNDATION
           {
             level: 1, source: "Chủ đề 4 • Mức độ Cơ bản",
             qEn: "Convert units: 3 m² 25 dm² = _____ dm².",
@@ -1103,7 +1095,6 @@
             expVi: "Diện tích hình chữ nhật = dài × rộng = 12 × 5 = 60 cm².",
             expEn: "Area = length × width = 12 × 5 = 60 cm²."
           },
-          // 5 INTERMEDIATE
           {
             level: 2, source: "Chủ đề 4 • Mức độ Thông hiểu",
             qEn: "A square has an area of 64 cm². What is its perimeter?",
@@ -1149,7 +1140,6 @@
             expVi: "Chu vi hình bình hành = (9 + 6) × 2 = 30 cm.",
             expEn: "Perimeter = (9 + 6) × 2 = 30 cm."
           },
-          // 5 ADVANCED
           {
             level: 3, source: "Chủ đề 4 • Mức độ Vận dụng cao",
             qEn: "A rectangular garden has a perimeter of 120 m. If the length is decreased by 10 m and the width is increased by 10 m, it becomes a square. Find the area of the original rectangle.",
@@ -1433,15 +1423,38 @@
 
       speak(text, rate = 0.95) {
         if (!("speechSynthesis" in window)) {
-          this.toast("Trình duyệt chưa hỗ trợ phát âm thanh.", "warning");
+          this.toast("Điện thoại chưa hỗ trợ đọc giọng nói. Em hãy mở link bằng trình duyệt Chrome hoặc Safari nhé!", "warning");
           return;
         }
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "en-US";
-        utter.rate = rate;
-        utter.pitch = 1.05;
-        window.speechSynthesis.speak(utter);
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = rate;
+          utter.pitch = 1.05;
+          utter.volume = 1.0;
+
+          // Ưu tiên chọn giọng tiếng Anh bản xứ trên iOS (Safari) và Android (Chrome)
+          const voices = window.speechSynthesis.getVoices();
+          if (voices && voices.length > 0) {
+            const enVoice = voices.find(v => v.lang === "en-US" && !v.localService)
+              || voices.find(v => v.lang.startsWith("en-US"))
+              || voices.find(v => v.lang.startsWith("en"));
+            if (enVoice) utter.voice = enVoice;
+          }
+
+          utter.onerror = () => {
+            this.toast("Nếu mở qua Zalo chưa có tiếng, em hãy bấm dấu ⋮ góc trên → Chọn 'Mở bằng trình duyệt' (Chrome/Safari) nhé!", "warning");
+          };
+
+          window.speechSynthesis.speak(utter);
+          // Khắc phục lỗi tạm dừng SpeechSynthesis trên một số dòng Android/iOS
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch (err) {
+          this.toast("Em hãy mở link bằng Chrome hoặc Safari và bật âm lượng phương tiện để nghe rõ nhất!", "warning");
+        }
       },
 
       practicePronunciation(targetWord, resultElemId) {
@@ -2555,7 +2568,7 @@
         this.renderSentenceGameQuestion();
       },
 
-      /* STEP 3: SINGLE-FOCUS EXERCISES BY 3 LEVELS (5 FOUNDATION, 5 INTERMEDIATE, 5 ADVANCED) */
+      /* STEP 3: SINGLE-FOCUS EXERCISES BY 3 LEVELS */
       renderTopicExercisesTab(topic) {
         const solved = this.state.topicsProgress[topic.id].exercisesSolved;
         const levels = [
