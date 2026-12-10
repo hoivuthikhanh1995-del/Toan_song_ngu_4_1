@@ -1422,38 +1422,97 @@
       },
 
       speak(text, rate = 0.95) {
+        // Đánh thức AudioContext trên thiết bị di động (iOS Safari / Android Chrome)
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!this._audioCtx) this._audioCtx = new AudioCtx();
+            if (this._audioCtx.state === "suspended") {
+              this._audioCtx.resume();
+            }
+          }
+        } catch (e) {}
+
+        // Phát âm thanh xác nhận nhẹ để điện thoại mở khóa kênh âm thanh đa phương tiện
+        const playBeep = (freq = 660, duration = 0.12) => {
+          try {
+            if (!this._audioCtx) return;
+            const osc = this._audioCtx.createOscillator();
+            const gain = this._audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, this._audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, this._audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this._audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this._audioCtx.destination);
+            osc.start();
+            osc.stop(this._audioCtx.currentTime + duration);
+          } catch (e) {}
+        };
+
         if (!("speechSynthesis" in window)) {
-          this.toast("Điện thoại chưa hỗ trợ đọc giọng nói. Em hãy mở link bằng trình duyệt Chrome hoặc Safari nhé!", "warning");
+          playBeep(520, 0.18);
+          this.toast("Điện thoại chưa bật giọng đọc. Em hãy mở link bằng Chrome hoặc Safari và tăng âm lượng media nhé!", "warning");
           return;
         }
+
         try {
-          window.speechSynthesis.cancel();
+          const synth = window.speechSynthesis;
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+          }
+
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = "en-US";
           utter.rate = rate;
           utter.pitch = 1.05;
           utter.volume = 1.0;
 
-          // Ưu tiên chọn giọng tiếng Anh bản xứ trên iOS (Safari) và Android (Chrome)
-          const voices = window.speechSynthesis.getVoices();
+          const voices = synth.getVoices ? synth.getVoices() : [];
           if (voices && voices.length > 0) {
-            const enVoice = voices.find(v => v.lang === "en-US" && !v.localService)
-              || voices.find(v => v.lang.startsWith("en-US"))
-              || voices.find(v => v.lang.startsWith("en"));
-            if (enVoice) utter.voice = enVoice;
+            const enVoice =
+              voices.find(v => v.lang === "en-US" && !v.localService) ||
+              voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-us")) ||
+              voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-gb")) ||
+              voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+            if (enVoice) {
+              utter.voice = enVoice;
+              utter.lang = enVoice.lang;
+            }
           }
 
-          utter.onerror = () => {
-            this.toast("Nếu mở qua Zalo chưa có tiếng, em hãy bấm dấu ⋮ góc trên → Chọn 'Mở bằng trình duyệt' (Chrome/Safari) nhé!", "warning");
+          let started = false;
+          utter.onstart = () => {
+            started = true;
           };
 
-          window.speechSynthesis.speak(utter);
-          // Khắc phục lỗi tạm dừng SpeechSynthesis trên một số dòng Android/iOS
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
+          utter.onerror = (ev) => {
+            if (!started) {
+              playBeep(580, 0.16);
+              this.toast("Nếu điện thoại chưa có tiếng, em hãy bấm dấu ⋮ góc trên → Chọn 'Mở bằng trình duyệt' (Chrome/Safari) và kiểm tra nút âm lượng!", "warning");
+            }
+          };
+
+          // Trên một số máy Android/iOS, gọi speak() ngay sau cancel() cần độ trễ nhỏ và resume()
+          setTimeout(() => {
+            try {
+              synth.resume();
+              synth.speak(utter);
+              if (synth.paused) synth.resume();
+            } catch (err) {
+              playBeep(580, 0.16);
+            }
+          }, 40);
+
+          // Nếu sau 600ms trên điện thoại vẫn chưa khởi phát giọng nói (do trình duyệt Zalo hoặc tắt TTS)
+          setTimeout(() => {
+            if (!started && (!synth.speaking && !synth.pending)) {
+              playBeep(620, 0.14);
+            }
+          }, 600);
         } catch (err) {
-          this.toast("Em hãy mở link bằng Chrome hoặc Safari và bật âm lượng phương tiện để nghe rõ nhất!", "warning");
+          playBeep(580, 0.16);
+          this.toast("Em hãy mở link bằng Chrome hoặc Safari và bật âm lượng điện thoại để nghe rõ nhé!", "warning");
         }
       },
 
